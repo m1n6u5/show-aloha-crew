@@ -155,6 +155,7 @@
   }
   .btn:hover { border-color: var(--accent); }
   .btn.primary { background: var(--accent-dark); border-color: var(--accent); color: #fff; }
+  .btn.alerts-on { background: var(--amber-bg); border-color: rgba(245,158,11,0.55); color: #fcd34d; }
   .btn.danger { background: var(--red-bg); border-color: rgba(239,68,68,0.4); color: #fca5a5; }
   .chip {
     background: var(--surface);
@@ -195,6 +196,51 @@
   .time-col { font-weight: 800; color: var(--accent); font-size: 0.9rem; }
   .timeline-item.done .time-col { color: var(--green); }
   .timeline-item.in-progress .time-col { color: var(--amber); }
+  .timeline-item.overdue {
+    border-left-color: var(--red);
+    background: var(--red-bg);
+    border-color: rgba(239, 68, 68, 0.45);
+  }
+  .timeline-item.overdue .time-col { color: #fca5a5; }
+  .overdue-tag {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--red);
+    color: #fff;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .timeline-item.soon {
+    border-left-color: var(--amber);
+    background: var(--amber-bg);
+    border-color: rgba(245, 158, 11, 0.45);
+  }
+  .timeline-item.soon .time-col { color: #fcd34d; }
+  .soon-tag {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--amber);
+    color: #0f172a;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .timing-warning {
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-top: 5px;
+  }
+  .timing-warning.soon { color: #fcd34d; }
+  .timing-warning.overdue { color: #fca5a5; }
   .stamp { font-size: 0.72rem; color: var(--muted); margin-top: 3px; display: block; }
   .status-select {
     background: var(--surface-2);
@@ -312,6 +358,222 @@
     body { background: #fff; color: #111; }
     .card, .timeline-item { background: #fff; border-color: #cbd5e1; color: #111; }
   }
+
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .compact-table th, .compact-table td { padding: 6px 8px; font-size: 0.78rem; white-space: nowrap; }
+  .compact-table tr:hover td { background: rgba(255,255,255,0.03); }
+  .plan-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .plan-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .plan-pill.active { background: rgba(56,189,248,0.18); color: var(--accent); border-color: var(--accent); }
+  .plan-sub { display: none; }
+  .plan-sub.active { display: block; }
+  .wall-map-wrap { overflow-x: auto; padding-bottom: 6px; }
+  .wall-map {
+    display: grid;
+    grid-template-columns: 58px repeat(16, minmax(38px, 1fr)) 68px;
+    gap: 3px;
+    min-width: 760px;
+    font-size: 0.7rem;
+  }
+  .wm-hdr {
+    text-align: center;
+    color: var(--muted);
+    font-weight: 700;
+    padding: 4px 2px;
+  }
+  .wm-row-lbl {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: #cbd5e1;
+    background: var(--bg);
+    border-radius: 6px;
+    font-size: 0.72rem;
+  }
+  .wm-cell {
+    text-align: center;
+    padding: 7px 2px;
+    border-radius: 6px;
+    font-weight: 700;
+    border: 1px solid rgba(255,255,255,0.08);
+    line-height: 1.2;
+  }
+  .wm-a { background: rgba(56,189,248,0.22); border-color: rgba(56,189,248,0.5); color: #e0f2fe; }
+  .wm-b { background: rgba(245,158,11,0.22); border-color: rgba(245,158,11,0.5); color: #fef3c7; }
+  .wm-c { background: rgba(168,85,247,0.22); border-color: rgba(168,85,247,0.5); color: #f3e8ff; }
+  .wm-port {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(34,197,94,0.16);
+    border: 1px solid rgba(34,197,94,0.4);
+    color: #bbf7d0;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 0.68rem;
+  }
+  .kv-list { list-style: none; padding: 0; font-size: 0.84rem; color: #cbd5e1; }
+  .kv-list li { padding: 4px 0; border-bottom: 1px dashed rgba(148,163,184,0.18); }
+  .kv-list li:last-child { border-bottom: none; }
+  .note-box {
+    background: var(--bg);
+    border-left: 3px solid var(--accent);
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-size: 0.81rem;
+    color: #cbd5e1;
+    margin-top: 8px;
+  }
+  .note-box.warn { border-left-color: var(--amber); background: rgba(245,158,11,0.08); }
+
+
+  /* Crew initials badge & modal */
+  .badge.initials-btn {
+    cursor: pointer;
+    background: rgba(56,189,248,0.16);
+    color: #bae6fd;
+    border-color: rgba(56,189,248,0.45);
+  }
+  .badge.initials-btn:hover { background: rgba(56,189,248,0.28); }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2,6,23,0.82);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    width: 100%;
+    max-width: 380px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+  }
+  .modal-box h2 { font-size: 1.1rem; margin-bottom: 6px; }
+  .modal-box p { font-size: 0.85rem; color: var(--muted); margin-bottom: 14px; }
+  .modal-box input[type="text"] {
+    width: 100%;
+    font-size: 1.15rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    text-align: center;
+    padding: 10px;
+    margin-bottom: 12px;
+  }
+
+  /* Wind logger banner */
+  .wind-banner {
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .wind-banner.lvl-ok { background: var(--green-bg); border-color: rgba(34,197,94,0.45); }
+  .wind-banner.lvl-20 { background: var(--amber-bg); border-color: rgba(245,158,11,0.55); }
+  .wind-banner.lvl-25 { background: rgba(249,115,22,0.18); border-color: rgba(249,115,22,0.55); }
+  .wind-banner.lvl-30 { background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.5); }
+  .wind-banner.lvl-34 { background: rgba(220,38,38,0.28); border-color: #ef4444; }
+  .wind-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+    align-items: end;
+  }
+  .wind-form label { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 3px; font-weight: 600; }
+  .wind-form input { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; font-size: 0.88rem; }
+
+  /* Interactive PWR-3 / VID-4 check cells */
+  .chk-cell { text-align: center !important; }
+  .chk-cell input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--green); cursor: pointer; vertical-align: middle; }
+  .row-check-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 10px; }
+  .row-check-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .row-check-card.all-done { border-color: rgba(34,197,94,0.5); background: var(--green-bg); }
+  .row-check-card h4 { font-size: 0.86rem; margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .row-check-card label { display: inline-flex; align-items: center; gap: 5px; margin-right: 10px; font-size: 0.78rem; cursor: pointer; }
+  .row-check-card input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--green); }
+
+  /* Field Notes / Issues */
+  .issue-form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .issue-form input[type="text"] { flex: 1; min-width: 190px; background: var(--bg); }
+  .issue-form select {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 0.82rem;
+  }
+  .issue-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    margin-bottom: 7px;
+  }
+  .issue-item.resolved { opacity: 0.6; }
+  .issue-item.resolved .issue-text { text-decoration: line-through; color: var(--muted); }
+  .issue-tag {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+  .issue-tag.note { background: rgba(56,189,248,0.18); color: var(--accent); }
+  .issue-tag.issue { background: var(--amber-bg); color: var(--amber); }
+  .issue-tag.urgent { background: var(--red-bg); color: #fca5a5; }
+  .issue-meta { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+  /* Multi-night closeout */
+  .date-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .date-bar input[type="date"] {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 0.88rem;
+  }
+  .status-pill-done {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--green-bg);
+    color: var(--green);
+    border: 1px solid rgba(34,197,94,0.35);
+  }
+
 </style>
 </head>
 <body>
@@ -322,6 +584,7 @@
       <h1>Show Aloha — Crew Tracker</h1>
       <div class="badge-group">
         <span class="badge" id="sync-badge"><span class="dot"></span> Connecting…</span>
+        <button type="button" class="badge initials-btn" id="btn-initials-badge" title="Click to change your crew initials">👤 Set Initials</button>
         <span class="badge">City &amp; State job · Please behave on site</span>
       </div>
     </div>
@@ -349,11 +612,14 @@
   <button class="tab-btn active" data-tab="schedule">⏱ Schedule</button>
   <button class="tab-btn" data-tab="build">🏗 Build &amp; Ballast</button>
   <button class="tab-btn" data-tab="pull">📦 Pull / Pack List</button>
+  <button class="tab-btn" data-tab="plans">📐 Build Plans</button>
+  <button class="tab-btn" data-tab="closeout">🌙 Closeout</button>
   <button class="tab-btn" data-tab="safety">⚠️ Safety &amp; Contacts</button>
 </nav>
 
 <main>
   <div class="toolbar">
+    <button class="btn" id="btn-alerts-toggle">🔕 Alerts: Off</button>
     <button class="btn primary" id="btn-copy-summary">📋 Copy Progress Summary</button>
     <button class="btn" id="btn-export">⬇️ Export State (.json)</button>
     <label class="btn" style="cursor:pointer;">
@@ -364,9 +630,25 @@
     <button class="btn danger" id="btn-reset">↺ Reset All</button>
   </div>
 
+  <div id="global-wind-strip" style="display:none;margin-bottom:12px;"></div>
+
   <!-- SCHEDULE TAB -->
   <section id="tab-schedule" class="tab-panel active">
     <div id="schedule-list"></div>
+
+    <div class="card" style="margin-top:16px;">
+      <h2>📝 Field Notes &amp; Issues Log <span class="cat-count" id="issues-count">0 open</span></h2>
+      <div class="issue-form">
+        <select id="issue-type">
+          <option value="note">Note</option>
+          <option value="issue">Issue</option>
+          <option value="urgent">Urgent</option>
+        </select>
+        <input type="text" id="issue-input" placeholder="e.g. Missing 2x 10 ft pipe, SB-B-4 adapter flaky, parking confirmed..." />
+        <button class="btn primary" id="btn-add-issue">Add</button>
+      </div>
+      <div id="issues-list"></div>
+    </div>
   </section>
 
   <!-- BUILD & BALLAST TAB -->
@@ -516,8 +798,314 @@
     <div id="pull-list-container"></div>
   </section>
 
+  <!-- FULL BUILD PLANS TAB (17-SHEET PDF) -->
+  <section id="tab-plans" class="tab-panel">
+    <div class="plan-pills" id="plan-sub-nav">
+      <button class="plan-pill active" data-sub="rigging">🏗 Rigging (RIG-1 to 5)</button>
+      <button class="plan-pill" data-sub="power">⚡ Power Patch (PWR-1 to 3)</button>
+      <button class="plan-pill" data-sub="video">🖥 Video &amp; Cabling (VID-1 to 4)</button>
+      <button class="plan-pill" data-sub="ballast">🧱 Ballast &amp; Wind (BAL-1 to 2)</button>
+      <button class="plan-pill" data-sub="to-get">📝 To Get &amp; HB Audio (PULL-3)</button>
+    </div>
+
+    <!-- SUB: RIGGING -->
+    <div class="plan-sub active" id="sub-rigging">
+      <div class="card">
+        <h2>RIG-1: Ground Stack Plan &amp; Build Order</h2>
+        <ul class="kv-list">
+          <li><strong>1.</strong> Mark tower and block centres. Mats down, lane clear.</li>
+          <li><strong>2.</strong> T1, then T2: pad, both ground pipes, 4×4 crib, block (BAL-1).</li>
+          <li><strong>3.</strong> Decks in. Stand T1 and T2: clamps, kickers, diagonals, straps. <em>Never leave one tower standing alone.</em></li>
+          <li><strong>4.</strong> T3, then T4: block first, then the tower.</li>
+          <li><strong>5.</strong> Join the back line, kicker cross pipes, last diagonals, lower stringer. Sand on the T1 and T4 slabs.</li>
+          <li><strong>6.</strong> Square it, torque every clamp. Then wall row 1. Tower: 20 in base plate on 2×2 ft ply, then 3 m + 2 m FD44.</li>
+        </ul>
+        <div class="note-box">
+          <strong>Key Dimensions:</strong> T1–T4: <strong>24 ft 7 1/4 in (7.50 m)</strong> · Bay spacing: <strong>8 ft 2 3/8 in (2.50 m)</strong> · Square check (red diagonals): <strong>26 ft 0 5/8 in (7.94 m)</strong> · Tower centre to back line: <strong>8 ft 6 3/4 in (2.61 m)</strong> · Tower centre to wall back: <strong>2 ft 1 3/8 in (645 mm)</strong> · Tower centre to deck edge: <strong>1 ft 9 3/8 in (544 mm)</strong> · Ground pipes centres: <strong>1 ft 6 1/2 in (470 mm)</strong> · Middle pipe <strong>2 3/8 in (60 mm)</strong> closer to the wall.
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>RIG-2: Elevation, Diagonals &amp; Standoffs</h2>
+          <table>
+            <tr><td>Wall top</td><td><strong>18 ft 5 5/8 in (5.63 m)</strong></td></tr>
+            <tr><td>Tower top</td><td><strong>16 ft 6 1/8 in (5.03 m)</strong></td></tr>
+            <tr><td>Upper stringer</td><td><strong>15 ft 2 1/4 in (4.63 m)</strong></td></tr>
+            <tr><td>Kicker header</td><td><strong>13 ft 7 1/2 in (4.15 m)</strong></td></tr>
+            <tr><td>Lower stringer</td><td><strong>8 ft 7 1/2 in (2.63 m)</strong></td></tr>
+            <tr><td>Kicker tie header</td><td><strong>6 ft 10 5/8 in (2.10 m)</strong></td></tr>
+            <tr><td>Panel bottom / Deck top</td><td><strong>5 ft 4 1/8 in / 5 ft (1.52 m)</strong></td></tr>
+          </table>
+          <h3>Diagonal Clamps (back of towers, same all 3 bays)</h3>
+          <ul class="kv-list">
+            <li><strong>(A)</strong> 1 ft 11 5/8 in (600 mm) on T1 side</li>
+            <li><strong>(B)</strong> 8 ft 4 3/8 in (2.55 m) on T2 side</li>
+            <li><strong>(C)</strong> 9 ft 0 1/4 in (2.75 m) on T2 side</li>
+            <li><strong>(D)</strong> 15 ft 5 in (4.70 m) on T1 side</li>
+          </ul>
+          <h3>Stringers &amp; Standoffs</h3>
+          <p style="font-size:0.82rem;color:#cbd5e1;">
+            <strong>Stringer pieces (both heights):</strong> P1 5 ft, P2 6 ft 5 in, P3 7 ft 9 in, P4 6 ft 5 in, P5 7 ft 9 in, P6 6 ft 5 in, P7 5 ft. Laps: <strong>2 ft 11 3/8 in (900 mm)</strong>, 2 clamps per lap. Clamp straight to front of towers.<br/>
+            <strong>Standoffs:</strong> 17 per stringer, 1 ft 7 5/8 in (500 mm) apart. Count from SR: <strong>#1, 2, 6, 7, 11, 12, 16, 17</strong> set to <strong>16 1/8 in (410 mm)</strong>; other 9 set to <strong>14 1/4 in (361 mm)</strong>.<br/>
+            <strong>Kicker cross pipes:</strong> Outer bays <strong>5 ft 3 7/8 in</strong>, middle bay <strong>5 ft 6 1/4 in</strong>.
+          </p>
+        </div>
+
+        <div class="card">
+          <h2>RIG-1 / RIG-3: Pipe by Cut Length</h2>
+          <div class="table-scroll">
+            <table class="compact-table">
+              <thead><tr><th>Sch40 1-1/2"</th><th>Qty</th><th>Where</th></tr></thead>
+              <tbody>
+                <tr><td><strong>16 ft</strong></td><td>4</td><td>Kickers (uncut)</td></tr>
+                <tr><td><strong>10 ft</strong></td><td>20</td><td>Frame (11), diagonals (6), cross pipes (3)</td></tr>
+                <tr><td><strong>7 ft 9 in</strong></td><td>4</td><td>Stringers (P3, P5 ×2)</td></tr>
+                <tr><td><strong>6 ft 5 in</strong></td><td>6</td><td>Stringers (P2, P4, P6 ×2)</td></tr>
+                <tr><td><strong>5 ft</strong></td><td>8</td><td>End stringers (4) + kicker ties (4)</td></tr>
+                <tr><td><strong>2 ft</strong></td><td>8</td><td>Headers on towers (from offcuts)</td></tr>
+                <tr><td><strong>Swivel clamp</strong></td><td>118</td><td>All pipe joints (500 kg rated)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note-box warn">
+            <strong>10 ft Stock Note:</strong> Full rig cuts use <strong>34</strong> sticks of 10 ft pipe. Stock on hand is <strong>28</strong> → <strong>12 to get</strong> (6 short + 6 spare, see PULL-3).
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>RIG-3: Rigging Parts List &amp; Weights (Est. 899 kg total)</h2>
+        <div class="table-scroll">
+          <table class="compact-table">
+            <thead><tr><th>Part No</th><th>Description</th><th>Category</th><th>Qty</th><th>Unit kg</th><th>Total kg</th><th>Rated kg</th></tr></thead>
+            <tbody>
+              <tr><td>BASE-PLATE-20</td><td>Tower base plate 20 in alu, low profile</td><td>Truss</td><td>4</td><td>8</td><td>32</td><td>—</td></tr>
+              <tr><td>CPL-DBL-48</td><td>Double coupler 48 mm (swivel)</td><td>Hardware</td><td>118</td><td>1.2</td><td>141.6</td><td>500</td></tr>
+              <tr><td>FD44-200</td><td>Box truss FD44 2.0 m (16 in), tower section</td><td>Truss</td><td>4</td><td>15</td><td>60</td><td>—</td></tr>
+              <tr><td>FD44-300</td><td>Box truss FD44 3.0 m (16 in), tower section</td><td>Truss</td><td>4</td><td>22.5</td><td>90</td><td>—</td></tr>
+              <tr><td>LED-STANDOFF</td><td>LED panel standoff 12–20 in + pipe clamp</td><td>Hardware</td><td>34</td><td>1.5</td><td>51</td><td>—</td></tr>
+              <tr><td>PAD-PLY-2x2</td><td>Plywood pad 2×2 ft, 3/4 in</td><td>Hardware</td><td>8</td><td>5.5</td><td>44</td><td>—</td></tr>
+              <tr><td>PIPE-S40-02-00</td><td>Sch40 1-1/2" pipe 2 ft</td><td>Pipe</td><td>8</td><td>2.47</td><td>19.76</td><td>—</td></tr>
+              <tr><td>PIPE-S40-05-00</td><td>Sch40 1-1/2" pipe 5 ft</td><td>Pipe</td><td>8</td><td>6.17</td><td>49.36</td><td>—</td></tr>
+              <tr><td>PIPE-S40-06-05</td><td>Sch40 1-1/2" pipe 6 ft 5 in</td><td>Pipe</td><td>6</td><td>7.9</td><td>47.4</td><td>—</td></tr>
+              <tr><td>PIPE-S40-07-09</td><td>Sch40 1-1/2" pipe 7 ft 9 in</td><td>Pipe</td><td>4</td><td>9.52</td><td>38.08</td><td>—</td></tr>
+              <tr><td>PIPE-S40-10-00</td><td>Sch40 1-1/2" pipe 10 ft</td><td>Pipe</td><td>20</td><td>12.34</td><td>246.8</td><td>—</td></tr>
+              <tr><td>PIPE-S40-16-00</td><td>Sch40 1-1/2" pipe 16 ft</td><td>Pipe</td><td>4</td><td>19.75</td><td>79</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>RIG-5: Ratchet Straps (2 per block, 8 in all)</h2>
+        <ul class="kv-list">
+          <li><strong>Strap 1 (Back Face):</strong> Stops sliding to the audience. Round the back of the block; hook both ground pipes <em>between</em> the two tower clamps.</li>
+          <li><strong>Strap 2 (Front Face):</strong> Stops sliding to the building. Round the front of the block; hook the back line pipe right beside each ground pipe.</li>
+          <li><strong>1.</strong> Block set, tower up, all clamps torqued — then straps. <strong>2.</strong> Protect every corner. <strong>3.</strong> Keep flat and low; never up to an eye on the block.</li>
+          <li><strong>4.</strong> Tighten a little at a time (strap 1 then 2) — snug, not cranked. <strong>5.</strong> Re-check 3/8 in gap over ground pipes. Tie off tails.</li>
+          <li><strong>6.</strong> All 8 on before any panel; off only after panels are down. <strong>7.</strong> Each strap ~15 ft (4.6 m) plus tail. Never round a kicker or under a kicker clamp.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- SUB: POWER -->
+    <div class="plan-sub" id="sub-power">
+      <div class="card">
+        <h2>PWR-1 / PWR-2: Spider Box Loads (150 A Venue Power)</h2>
+        <div class="table-scroll">
+          <table class="compact-table">
+            <thead><tr><th>Box</th><th>Leg 1 (ckts 1–3)</th><th>Leg 2 (ckts 4–6)</th><th>Feed</th><th>Feeds</th></tr></thead>
+            <tbody>
+              <tr><td><strong>SB-A</strong></td><td>30 A</td><td>30 A</td><td>50 A 125/250 V (venue)</td><td>Cols 1–4 all rows, cols 5–8 rows 1–2</td></tr>
+              <tr><td><strong>SB-B</strong></td><td>30 A</td><td>30 A</td><td>50 A 125/250 V (venue)</td><td>Cols 5–8 rows 3–4, cols 9–12 all rows</td></tr>
+              <tr><td><strong>SB-C</strong></td><td>30 A</td><td>15 A</td><td>50 A 125/250 V (venue)</td><td>Cols 13–16 all rows + video rack (ckt 5), ckt 6 spare</td></tr>
+              <tr><td><strong>Box 4</strong></td><td>—</td><td>—</td><td>Spare</td><td>4th venue spider box</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note-box warn">
+          Worst leg: <strong>30 A on 50 A feed (60%)</strong>. Each 20 A circuit carries <strong>10 A (50%)</strong>. Full white wall = 19.2 kW; movie content (15–25% brightness) ≈ 3–5 kW total. Confirm 50 A receptacle type (CS6364 twist-lock or 14-50 straight blade). Audio/fans get their own venue circuits.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>PWR-3: Complete Video Power Patch (17 circuits · 19,800 W / 165 A nameplate) <span class="cat-count" id="pwr-check-count">0/17 tested</span></h2>
+        <div class="table-scroll">
+          <table class="compact-table">
+            <thead><tr><th>Circuit</th><th>Box</th><th>Ckt</th><th>Feeds (plug in end)</th><th>W</th><th>A</th><th>Run ft</th><th>Stinger</th><th class="chk-cell">Linked</th><th class="chk-cell">Fed</th><th class="chk-cell">Tested</th></tr></thead>
+            <tbody id="pwr-patch-tbody">
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB: VIDEO & CABLING -->
+    <div class="plan-sub" id="sub-video">
+      <div class="card">
+        <h2>VID-4: Wall Cabling Map (Seen from Behind — Where You Plug In)</h2>
+        <p style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">
+          Left = Stage Left (Col 16, Data IN) · Right = Stage Right (Col 1). Color = Spider Box. Leave a gap between every group of 4 — <strong>never join two circuits.</strong>
+        </p>
+        <div class="wall-map-wrap">
+          <div class="wall-map" id="wall-map-grid"></div>
+        </div>
+        <h3>Row-by-Row Verification (Live Sync)</h3>
+        <div class="row-check-grid" id="vid-row-checks"></div>
+        <div class="note-box">
+          <strong>Row Build Procedure:</strong> 1) Hang row, link power across in fours (1–4, 5–8, 9–12, 13–16). 2) Link data across all 16 panels (in at Col 16 → Col 1). 3) Bring up that row's 4 stingers + 1 Cat6; label both ends. 4) Tie every feed to pipe/standoff so the plug carries no weight. 5) Power up &amp; test before the next row.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>VID-3: Video Schedule &amp; Signal Counts</h2>
+        <ul class="kv-list">
+          <li><strong>Wall (US WALL):</strong> 16 × 4 grid = <strong>64 Artfox Flex Pro 1000 cabinets</strong> · 8 m × 4 m (26 ft 3 in × 13 ft 1 1/2 in)</li>
+          <li><strong>Max Power / Weight:</strong> <strong>19,200 W</strong> (full white nameplate) · <strong>1,038 kg / 2,288 lb</strong></li>
+          <li><strong>Port Load:</strong> 1 row = 2048 × 256 px (~80% of a port at 60 Hz)</li>
+          <li><strong>Backup Processor (MCTRL4K):</strong> If taking over, move laptop + 4 data runs, set laptop to <strong>2048 × 1024</strong> (no scaler)</li>
+          <li><strong>Cables:</strong> 48 short power links · 60 short data links · 16× 25 ft powerCON stingers (NO SPARE) · 4× 25 ft etherCON/Cat6 from rack</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- SUB: BALLAST & WIND -->
+    <div class="plan-sub" id="sub-ballast">
+      <div class="card">
+        <h2>BAL-2: Ballast Schedule (Total: 10,680 lb / 4,844 kg)</h2>
+        <div class="table-scroll">
+          <table class="compact-table">
+            <thead><tr><th>ID</th><th>Block</th><th>lb</th><th>kg</th><th>Where</th><th>FS @ 34 mph (foot/base/slide)</th><th>+23% Wind Load</th><th>Straps</th></tr></thead>
+            <tbody>
+              <tr><td><strong>B1</strong></td><td>1,000 lb slab + 340 lb sand</td><td>1,340</td><td>608</td><td>T1, set 1 of 4</td><td>2.2 / 2.3 / 1.6</td><td>1.8 / 1.9 / 1.3</td><td>2 flat straps (RIG-5)</td></tr>
+              <tr><td><strong>B2</strong></td><td>4,000 lb block, 3×3×3 ft</td><td>4,000</td><td>1,814</td><td>T2, set 2 of 4</td><td>3.6 / 3.4 / 2.4</td><td>3.0 / 2.7 / 2.0</td><td>2 flat straps (RIG-5)</td></tr>
+              <tr><td><strong>B3</strong></td><td>4,000 lb block, 3×3×3 ft</td><td>4,000</td><td>1,814</td><td>T3, set 3 of 4</td><td>3.6 / 3.4 / 2.4</td><td>3.0 / 2.7 / 2.0</td><td>2 flat straps (RIG-5)</td></tr>
+              <tr><td><strong>B4</strong></td><td>1,000 lb slab + 340 lb sand</td><td>1,340</td><td>608</td><td>T4, set 4 of 4</td><td>2.2 / 2.3 / 1.6</td><td>1.8 / 1.9 / 1.3</td><td>2 flat straps (RIG-5)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:0.79rem;color:var(--muted);margin-top:8px;">
+          Trip 1: B1 + B2 (T1, T2). Trip 2: B3 + B4 (T3, T4). Sand on T1 &amp; T4: 4×55 lb sandbags + 2×60 lb tube sand each (340 lb). No water ballast.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>BAL-2: Wind Action Table (Read Anemometer at Tower Top)</h2>
+        <div class="table-scroll">
+          <table class="compact-table">
+            <thead><tr><th>Gust / Forecast</th><th>Action Required</th></tr></thead>
+            <tbody>
+              <tr><td><strong>20 mph</strong></td><td>Stop hanging panels.</td></tr>
+              <tr><td><strong>25 mph</strong></td><td>Nobody on towers or ladders. No block setting. Check straps, gaps, and clamps.</td></tr>
+              <tr><td><strong>30 mph</strong></td><td>Get ready to stop. Someone watches the wall and the anemometer.</td></tr>
+              <tr><td><strong>Over 34 mph</strong></td><td>Full wall up: <strong>STOP THE SHOW.</strong> Clear 23 ft (7 m) front &amp; back. Do not strip panels in it.</td></tr>
+              <tr><td><strong>Forecast &gt;34 mph</strong></td><td>Strip top two rows early in calm wind. Bottom two rows alone are good to 40 mph.</td></tr>
+              <tr><td><strong>Forecast &gt;40 mph</strong></td><td>All panels down before it arrives.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note-box">
+          <strong>Engineer Check Notes:</strong> Planning numbers, not engineering. Design wind 25 mph w/ gusts to 34 mph (3.3 psf / 157 Pa, Cf 1.3; +23% load column checks Cf ~1.6). Friction 0.25 (wet grass). T2/T3 kicker clamps at 76% of 500 kg swivel at 34 mph (95% w/ +23% load, 107% at 40 mph). One named person owns the anemometer every night 12/17–12/25.
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB: TO GET & HB AUDIO -->
+    <div class="plan-sub" id="sub-to-get">
+      <div class="card">
+        <h2>PULL-3: To Get for the Rig</h2>
+        <ul class="kv-list">
+          <li><strong>Sch40 1-1/2 in pipe 10 ft:</strong> <strong>12 ea</strong> (shop stock is 28, drawn rig uses 34 → 6 short + 6 spare)</li>
+          <li><strong>Double coupler 48 mm (swivel):</strong> <strong>2 ea</strong> (rig needs 118: 116 + 2 for T1/T4 ground corners — confirm shop count + spares)</li>
+          <li><strong>Tube sand 60 lb (Home Depot):</strong> <strong>4 ea</strong> (2 on each 1,000 lb slab at T1 &amp; T4)</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>PULL-3: HB Social Club Audio Pickup (Lee + Taylor)</h2>
+        <p style="font-size:0.81rem;color:var(--amber);margin-bottom:8px;"><strong>Nothing over 10 ft up the HB ramp.</strong></p>
+        <ul class="kv-list">
+          <li><strong>2× Dynacord Cobra tops</strong> (strap to sub, 1 per side) + <strong>2× dual 18 in subs</strong></li>
+          <li><strong>1× Amp rack + DSP/processing</strong> (under deck at center — confirm prewired DSP→amps or bring 4× XLR 3 ft; confirm 3 spare outs for SR KW153, SL KW153, center EV)</li>
+          <li><strong>2× short NL4 links</strong> (sub to top, HB spares) + <strong>stands/pole mounts/flybars</strong> (confirm at HB)</li>
+          <li><strong>Audio power:</strong> 1× 12 AWG Edison 25 ft to amp rack (own venue circuit or SB-C-6; 50 ft if SR end) + 2× 12 AWG Edison 25 ft to each KW153 (single ground) + 3× quad boxes</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- END-OF-DAY & MULTI-NIGHT CLOSEOUT TAB -->
+  <section id="tab-closeout" class="tab-panel">
+    <div class="card">
+      <h2>🌙 End-of-Day Closeout <span id="closeout-status-badge"></span></h2>
+      <div class="date-bar">
+        <label style="font-size:0.82rem;color:var(--muted);font-weight:600;" for="closeout-date">Nightly Date:</label>
+        <input type="date" id="closeout-date" />
+        <button class="btn" id="btn-closeout-today">Jump to Today</button>
+        <span style="font-size:0.8rem;color:var(--muted);" id="closeout-count">0/0 done</span>
+      </div>
+      <div id="closeout-checklist"></div>
+      <div style="margin-top:12px;">
+        <label style="display:block;font-size:0.76rem;color:var(--muted);font-weight:600;margin-bottom:4px;">Nightly Notes / Issues for Morning Crew</label>
+        <textarea id="closeout-notes" rows="2" style="width:100%;background:var(--bg);" placeholder="Wind forecast notes, damaged cables, anything needed before tomorrow..."></textarea>
+      </div>
+      <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <button class="btn primary" id="btn-complete-night">✅ Mark Night Complete &amp; Log</button>
+        <button class="btn" id="btn-reopen-night" style="display:none;">↺ Reopen Night</button>
+        <span style="font-size:0.78rem;color:var(--muted);" id="closeout-completed-meta"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📅 Multi-Night Log (Completed Days) <span class="cat-count" id="closeout-log-count">0 nights</span></h2>
+      <div class="table-scroll">
+        <table class="compact-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Checks</th>
+              <th>Wind / Forecast</th>
+              <th>Completed By</th>
+              <th>Notes</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="closeout-log-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
   <!-- SAFETY & CONTACTS TAB -->
   <section id="tab-safety" class="tab-panel">
+    <div class="wind-banner lvl-ok" id="wind-banner">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <strong style="font-size:0.98rem;">💨 Live Wind / Anemometer Log</strong>
+          <div style="font-size:0.84rem;margin-top:2px;" id="wind-action-text">Normal conditions — monitor tower-top anemometer (not phone app).</div>
+        </div>
+        <span style="font-size:0.74rem;color:var(--muted);" id="wind-meta">Not logged yet</span>
+      </div>
+      <div class="wind-form">
+        <div>
+          <label for="wind-owner">Wind Owner</label>
+          <input type="text" id="wind-owner" placeholder="Name / Initials" />
+        </div>
+        <div>
+          <label for="wind-gust">Current Gust (mph)</label>
+          <input type="number" id="wind-gust" min="0" max="120" step="1" placeholder="e.g. 14" />
+        </div>
+        <div>
+          <label for="wind-forecast">Overnight Forecast (mph)</label>
+          <input type="number" id="wind-forecast" min="0" max="120" step="1" placeholder="e.g. 22" />
+        </div>
+        <div>
+          <button class="btn primary" id="btn-save-wind" style="width:100%;">Save Wind Reading</button>
+        </div>
+      </div>
+    </div>
+
     <div class="card">
       <h2>Wind Gust Thresholds</h2>
       <div class="wind-grid">
@@ -561,7 +1149,7 @@
             <strong>Brandon</strong>
             <div class="item-sub">Site lead · Ask him first</div>
           </div>
-          <span style="font-size:0.8rem;color:var(--muted);">—</span>
+          <a href="tel:8082940427" style="font-weight:700;">(808) 294-0427</a>
         </div>
         <div class="contact-row">
           <div>
@@ -581,6 +1169,15 @@
     </div>
   </section>
 </main>
+
+<div class="modal-backdrop" id="initials-modal">
+  <div class="modal-box">
+    <h2>Welcome to Show Aloha Crew Sheet</h2>
+    <p>Enter your initials once. They'll be saved on this device and stamped next to everything you check off or update.</p>
+    <input type="text" id="initials-input" maxlength="6" placeholder="e.g. DM" autocomplete="off" />
+    <button class="btn primary" id="btn-save-initials" style="width:100%;padding:10px;font-size:0.95rem;">Save Initials &amp; Start</button>
+  </div>
+</div>
 
 <div class="toast" id="toast"></div>
 
@@ -604,6 +1201,79 @@ const DB_PATH = "show_aloha_2026_12_18";
 const stateRef = ref(db, DB_PATH);
 const connectedRef = ref(db, ".info/connected");
 const STORAGE_KEY = "show_aloha_crew_tracker_2026_12_18_cache";
+const INITIALS_KEY = "show_aloha_crew_initials_v1";
+
+function getInitials() {
+  try { return (localStorage.getItem(INITIALS_KEY) || "").trim().toUpperCase(); } catch (e) { return ""; }
+}
+function setInitials(val) {
+  const clean = String(val || "").trim().toUpperCase().slice(0, 6);
+  try { localStorage.setItem(INITIALS_KEY, clean); } catch (e) {}
+  updateInitialsBadge();
+  return clean;
+}
+function updateInitialsBadge() {
+  const btn = document.getElementById("btn-initials-badge");
+  if (!btn) return;
+  const init = getInitials();
+  btn.textContent = init ? `👤 ${init}` : "👤 Set Initials";
+}
+function openInitialsModal() {
+  const modal = document.getElementById("initials-modal");
+  const inp = document.getElementById("initials-input");
+  inp.value = getInitials();
+  modal.classList.add("open");
+  setTimeout(() => inp.focus(), 60);
+}
+function stampWithInitials() {
+  const t = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const init = getInitials();
+  return init ? `${t} · ${init}` : t;
+}
+
+const PWR_CIRCUITS = [
+  { id: "SB-A-1", box: "SB-A", ckt: 1, feeds: "Row 1, cols 1–4 (at col 4)", w: 1200, a: 10, ft: 8.0, stinger: "powerCON 25 ft" },
+  { id: "SB-A-2", box: "SB-A", ckt: 2, feeds: "Row 2, cols 1–4 (at col 4)", w: 1200, a: 10, ft: 11.4, stinger: "powerCON 25 ft" },
+  { id: "SB-A-3", box: "SB-A", ckt: 3, feeds: "Row 3, cols 1–4 (at col 4)", w: 1200, a: 10, ft: 14.9, stinger: "powerCON 25 ft" },
+  { id: "SB-A-4", box: "SB-A", ckt: 4, feeds: "Row 4, cols 1–4 (at col 4)", w: 1200, a: 10, ft: 18.4, stinger: "powerCON 25 ft" },
+  { id: "SB-A-5", box: "SB-A", ckt: 5, feeds: "Row 1, cols 5–8 (at col 5)", w: 1200, a: 10, ft: 9.6, stinger: "powerCON 25 ft" },
+  { id: "SB-A-6", box: "SB-A", ckt: 6, feeds: "Row 2, cols 5–8 (at col 5)", w: 1200, a: 10, ft: 13.1, stinger: "powerCON 25 ft" },
+  { id: "SB-B-1", box: "SB-B", ckt: 1, feeds: "Row 3, cols 5–8 (at col 8)", w: 1200, a: 10, ft: 16.3, stinger: "powerCON 25 ft" },
+  { id: "SB-B-2", box: "SB-B", ckt: 2, feeds: "Row 4, cols 5–8 (at col 8)", w: 1200, a: 10, ft: 19.4, stinger: "powerCON 25 ft" },
+  { id: "SB-B-3", box: "SB-B", ckt: 3, feeds: "Row 1, cols 9–12 (at col 9)", w: 1200, a: 10, ft: 8.5, stinger: "powerCON 25 ft" },
+  { id: "SB-B-4", box: "SB-B", ckt: 4, feeds: "Row 2, cols 9–12 (at col 9)", w: 1200, a: 10, ft: 11.6, stinger: "powerCON 25 ft" },
+  { id: "SB-B-5", box: "SB-B", ckt: 5, feeds: "Row 3, cols 9–12 (at col 9)", w: 1200, a: 10, ft: 14.7, stinger: "powerCON 25 ft" },
+  { id: "SB-B-6", box: "SB-B", ckt: 6, feeds: "Row 4, cols 9–12 (at col 9)", w: 1200, a: 10, ft: 17.8, stinger: "powerCON 25 ft" },
+  { id: "SB-C-1", box: "SB-C", ckt: 1, feeds: "Row 1, cols 13–16 (at col 13)", w: 1200, a: 10, ft: 10.2, stinger: "powerCON 25 ft" },
+  { id: "SB-C-2", box: "SB-C", ckt: 2, feeds: "Row 2, cols 13–16 (at col 13)", w: 1200, a: 10, ft: 13.3, stinger: "powerCON 25 ft" },
+  { id: "SB-C-3", box: "SB-C", ckt: 3, feeds: "Row 3, cols 13–16 (at col 13)", w: 1200, a: 10, ft: 16.3, stinger: "powerCON 25 ft" },
+  { id: "SB-C-4", box: "SB-C", ckt: 4, feeds: "Row 4, cols 13–16 (at col 13)", w: 1200, a: 10, ft: 19.4, stinger: "powerCON 25 ft" },
+  { id: "SB-C-5", box: "SB-C", ckt: 5, feeds: "Video rack (processors + playback)", w: 600, a: 5, ft: 0.9, stinger: "12 AWG Edison 25 ft" }
+];
+
+const CLOSEOUT_ITEMS = [
+  { id: "co-1", text: "Cabinets locked and tarped" },
+  { id: "co-2", text: "Video & amp racks covered and powered down safely" },
+  { id: "co-3", text: "All 3/8 in crib gaps, 8 straps, and tower/kicker clamps inspected" },
+  { id: "co-4", text: "Cones & caution tape intact around kickers" },
+  { id: "co-5", text: "Anemometer checked & overnight wind forecast reviewed" },
+  { id: "co-6", text: "Edison joints lifted off wet grass / rain covers secured" },
+  { id: "co-7", text: "Laptops, radios, batteries & loose tools secured" }
+];
+
+function getTodayHST() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Pacific/Honolulu",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(new Date());
+  const y = parts.find(p => p.type === "year").value;
+  const m = parts.find(p => p.type === "month").value;
+  const d = parts.find(p => p.type === "day").value;
+  return `${y}-${m}-${d}`;
+}
+let selectedCloseoutDate = getTodayHST();
 
 const SCHEDULE = [
   { id: "sch-1", time: "9:00 AM", title: "Echoa Ridge — Load Out", detail: "Check the pull list (page 4) and pack the rest on the box truck. Forklift loads the flatbed: one 4,000 lb block + one 1,000 lb slab (T1, T2). Brandon and Lee bring the flatbed." },
@@ -785,11 +1455,16 @@ function loadCache() {
         schedule: p.schedule || {},
         checks: p.checks || {},
         notes: p.notes || {},
-        stamps: p.stamps || {}
+        stamps: p.stamps || {},
+        wind: p.wind || {},
+        pwrChecks: p.pwrChecks || {},
+        rowChecks: p.rowChecks || {},
+        issues: p.issues || {},
+        closeouts: p.closeouts || {}
       };
     }
   } catch (e) {}
-  return { schedule: {}, checks: {}, notes: {}, stamps: {} };
+  return { schedule: {}, checks: {}, notes: {}, stamps: {}, wind: {}, pwrChecks: {}, rowChecks: {}, issues: {}, closeouts: {} };
 }
 
 function saveCache() {
@@ -824,7 +1499,7 @@ function overwriteFirebase(newState) {
 }
 
 function nowStamp() {
-  return new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  return stampWithInitials();
 }
 
 function showToast(msg) {
@@ -839,6 +1514,117 @@ function escapeAttr(str) {
   return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 }
 
+const ALERTS_KEY = "show_aloha_alerts_enabled_v1";
+let alertsEnabled = (() => {
+  try { return localStorage.getItem(ALERTS_KEY) === "1"; } catch (e) { return false; }
+})();
+let audioCtx = null;
+const lastTimingState = {};
+let timingSeeded = false;
+
+function ensureAudioContext() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === "suspended") {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+function playTone(freq, startOffset, duration, volume) {
+  const ctx = ensureAudioContext();
+  if (!ctx) return;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(freq, ctx.currentTime + startOffset);
+  gain.gain.setValueAtTime(0.0001, ctx.currentTime + startOffset);
+  gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + startOffset + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + startOffset + duration);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(ctx.currentTime + startOffset);
+  osc.stop(ctx.currentTime + startOffset + duration + 0.02);
+}
+
+function playChime(kind) {
+  if (kind === "overdue") {
+    playTone(440, 0.0, 0.18, 0.09);
+    playTone(392, 0.20, 0.24, 0.09);
+    playTone(440, 0.50, 0.18, 0.07);
+    playTone(392, 0.70, 0.26, 0.07);
+  } else {
+    // Subtle two-note chime for Due Soon (yellow) or test
+    playTone(523.25, 0.0, 0.22, 0.07);
+    playTone(659.25, 0.18, 0.34, 0.06);
+  }
+}
+
+function triggerScheduleAlert(item, kind) {
+  if (!alertsEnabled) return;
+  playChime(kind);
+  if (navigator.vibrate) {
+    navigator.vibrate(kind === "overdue" ? [140, 80, 140] : [90]);
+  }
+  const title = kind === "overdue" ? `OVERDUE: ${item.title}` : `Due Soon: ${item.title}`;
+  const body = kind === "overdue"
+    ? `${item.time} is more than 30 min past scheduled time.`
+    : `Scheduled for ${item.time} — coming up in 30 min or less.`;
+  showToast(title);
+  if ("Notification" in window && Notification.permission === "granted") {
+    try {
+      new Notification(title, { body, tag: `${item.id}-${kind}` });
+    } catch (e) {}
+  }
+}
+
+function updateAlertsButton() {
+  const btn = document.getElementById("btn-alerts-toggle");
+  if (!btn) return;
+  btn.textContent = alertsEnabled ? "🔔 Alerts: On" : "🔕 Alerts: Off";
+  btn.classList.toggle("alerts-on", alertsEnabled);
+}
+
+document.getElementById("btn-alerts-toggle").addEventListener("click", async () => {
+  alertsEnabled = !alertsEnabled;
+  try { localStorage.setItem(ALERTS_KEY, alertsEnabled ? "1" : "0"); } catch (e) {}
+  if (alertsEnabled) {
+    ensureAudioContext();
+    playChime("soon");
+    if ("Notification" in window && Notification.permission === "default") {
+      try { await Notification.requestPermission(); } catch (e) {}
+    }
+    showToast("Chime & notifications enabled for this device");
+  } else {
+    showToast("Alerts muted on this device");
+  }
+  updateAlertsButton();
+});
+updateAlertsButton();
+
+const EVENT_DATE_ISO = "2026-12-18"; // HST (UTC-10)
+
+function getScheduleTiming(item, status) {
+  if (status === "done") return null;
+  const m = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec((item.time || "").trim());
+  if (!m) return null;
+  let hh = parseInt(m[1], 10);
+  const mm = parseInt(m[2], 10);
+  const ampm = m[3].toUpperCase();
+  if (ampm === "PM" && hh !== 12) hh += 12;
+  if (ampm === "AM" && hh === 12) hh = 0;
+  const hhStr = String(hh).padStart(2, "0");
+  const mmStr = String(mm).padStart(2, "0");
+  const dueMs = new Date(`${EVENT_DATE_ISO}T${hhStr}:${mmStr}:00-10:00`).getTime();
+  const now = Date.now();
+  const thirtyMin = 30 * 60 * 1000;
+  if (now >= dueMs + thirtyMin) return { state: "overdue", dueMs };
+  if (now >= dueMs - thirtyMin) return { state: "soon", dueMs };
+  return null;
+}
+
 function renderSchedule() {
   const wrap = document.getElementById("schedule-list");
   const activeEl = document.activeElement;
@@ -847,9 +1633,29 @@ function renderSchedule() {
 
   wrap.innerHTML = SCHEDULE.map(item => {
     const st = state.schedule[item.id] || "pending";
+    const timing = getScheduleTiming(item, st);
+    const overdue = timing && timing.state === "overdue";
+    const soon = timing && timing.state === "soon";
+    const timingState = overdue ? "overdue" : soon ? "soon" : "none";
+    const prevTimingState = lastTimingState[item.id];
+    if (timingSeeded && timingState !== "none" && timingState !== prevTimingState) {
+      triggerScheduleAlert(item, timingState);
+    }
+    lastTimingState[item.id] = timingState;
     const note = escapeAttr(state.notes[item.id] || "");
     const stamp = state.stamps[item.id] ? `Updated ${state.stamps[item.id]}` : "";
-    const cls = st === "done" ? "done" : st === "in-progress" ? "in-progress" : "";
+    const cls = st === "done" ? "done" : overdue ? "overdue" : soon ? "soon" : st === "in-progress" ? "in-progress" : "";
+    let tagHtml = "";
+    let warnHtml = "";
+    if (overdue) {
+      tagHtml = '<span class="overdue-tag">Overdue</span>';
+      warnHtml = '<div class="timing-warning overdue">⚠ More than 30 min past scheduled time — mark Done when complete.</div>';
+    } else if (soon) {
+      const minsLeft = Math.max(0, Math.ceil((timing.dueMs - Date.now()) / 60000));
+      const msg = minsLeft > 0 ? `⚠ Coming up in ${minsLeft} min` : "⚠ Scheduled now — mark In progress or Done";
+      tagHtml = '<span class="soon-tag">⚠ Due Soon</span>';
+      warnHtml = `<div class="timing-warning soon">${msg}</div>`;
+    }
     return `
       <div class="timeline-item ${cls}" data-id="${item.id}">
         <div class="time-col">
@@ -857,8 +1663,9 @@ function renderSchedule() {
           <span class="stamp">${stamp}</span>
         </div>
         <div>
-          <div style="font-weight:700;font-size:0.96rem;">${item.title}</div>
+          <div style="font-weight:700;font-size:0.96rem;">${item.title}${tagHtml}</div>
           <div style="font-size:0.86rem;color:#cbd5e1;margin-top:2px;">${item.detail}</div>
+          ${warnHtml}
           <input class="note-input" type="text" placeholder="Add crew note / owner..." value="${note}" data-note-id="${item.id}" />
         </div>
         <select class="status-select" data-sched-id="${item.id}">
@@ -869,6 +1676,7 @@ function renderSchedule() {
       </div>
     `;
   }).join("");
+  timingSeeded = true;
 
   wrap.querySelectorAll(".status-select").forEach(sel => {
     sel.addEventListener("change", () => {
@@ -1036,6 +1844,11 @@ function renderAll() {
   renderCheckGroup("build-order-list", BUILD_ORDER);
   renderCheckGroup("ballast-check-list", BALLAST_CHECKS);
   renderPullList();
+  renderPwrPatchTable();
+  renderVidRowChecks();
+  renderWindBanner();
+  renderIssues();
+  renderCloseout();
   updateStats();
 }
 
@@ -1053,10 +1866,15 @@ onValue(stateRef, (snapshot) => {
       schedule: live.schedule || {},
       checks: live.checks || {},
       notes: live.notes || {},
-      stamps: live.stamps || {}
+      stamps: live.stamps || {},
+      wind: live.wind || {},
+      pwrChecks: live.pwrChecks || {},
+      rowChecks: live.rowChecks || {},
+      issues: live.issues || {},
+      closeouts: live.closeouts || {}
     };
   } else {
-    state = { schedule: {}, checks: {}, notes: {}, stamps: {} };
+    state = { schedule: {}, checks: {}, notes: {}, stamps: {}, wind: {}, pwrChecks: {}, rowChecks: {}, issues: {}, closeouts: {} };
   }
   saveCache();
   renderAll();
@@ -1132,9 +1950,440 @@ document.getElementById("import-file").addEventListener("change", (e) => {
 });
 
 document.getElementById("btn-reset").addEventListener("click", () => {
-  if (!confirm("Reset ALL checkmarks, statuses, and notes for everyone on the crew?")) return;
-  overwriteFirebase({ schedule: {}, checks: {}, notes: {}, stamps: {} });
+  const answer = prompt("WARNING: This clears ALL live crew progress, wind logs, notes, and closeouts.\n\nType RESET to confirm:");
+  if (answer !== "RESET") {
+    if (answer !== null) showToast("Reset cancelled (must type RESET)");
+    return;
+  }
+  overwriteFirebase({ schedule: {}, checks: {}, notes: {}, stamps: {}, wind: {}, pwrChecks: {}, rowChecks: {}, issues: {}, closeouts: {} });
   showToast("All live progress cleared.");
+});
+
+// Re-check overdue schedule items every 30 seconds
+setInterval(() => {
+  if (!document.activeElement || !document.activeElement.classList.contains("note-input")) {
+    renderSchedule();
+  }
+}, 30000);
+
+
+// Build Plans sub-tabs
+document.querySelectorAll(".plan-pill").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".plan-pill").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".plan-sub").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("sub-" + btn.dataset.sub).classList.add("active");
+  });
+});
+
+// Build VID-4 wall cabling map (seen from behind: Col 16 SL on left -> Col 1 SR on right)
+function renderWallMap() {
+  const grid = document.getElementById("wall-map-grid");
+  if (!grid) return;
+  const cktMap = {
+    4: { "13-16": ["C4","wm-c"], "9-12": ["B6","wm-b"], "5-8": ["B2","wm-b"], "1-4": ["A4","wm-a"] },
+    3: { "13-16": ["C3","wm-c"], "9-12": ["B5","wm-b"], "5-8": ["B1","wm-b"], "1-4": ["A3","wm-a"] },
+    2: { "13-16": ["C2","wm-c"], "9-12": ["B4","wm-b"], "5-8": ["A6","wm-a"], "1-4": ["A2","wm-a"] },
+    1: { "13-16": ["C1","wm-c"], "9-12": ["B3","wm-b"], "5-8": ["A5","wm-a"], "1-4": ["A1","wm-a"] }
+  };
+  let out = `<div class="wm-hdr">SL</div>`;
+  for (let c = 16; c >= 1; c--) out += `<div class="wm-hdr">${c}</div>`;
+  out += `<div class="wm-hdr">SR</div>`;
+
+  for (let r = 4; r >= 1; r--) {
+    out += `<div class="wm-port">PORT ${r}<br/>← IN</div>`;
+    for (let c = 16; c >= 1; c--) {
+      const grp = c >= 13 ? "13-16" : c >= 9 ? "9-12" : c >= 5 ? "5-8" : "1-4";
+      const [label, cls] = cktMap[r][grp];
+      out += `<div class="wm-cell ${cls}">${label}</div>`;
+    }
+    out += `<div class="wm-row-lbl">Row ${r}</div>`;
+  }
+  grid.innerHTML = out;
+}
+renderWallMap();
+
+
+// ---- Crew Initials modal ----
+document.getElementById("btn-initials-badge").addEventListener("click", openInitialsModal);
+document.getElementById("btn-save-initials").addEventListener("click", () => {
+  const val = document.getElementById("initials-input").value.trim().toUpperCase();
+  if (!val) {
+    document.getElementById("initials-input").focus();
+    return;
+  }
+  setInitials(val);
+  document.getElementById("initials-modal").classList.remove("open");
+  showToast(`Signed in as ${val}`);
+});
+document.getElementById("initials-input").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") document.getElementById("btn-save-initials").click();
+});
+updateInitialsBadge();
+if (!getInitials()) openInitialsModal();
+
+// ---- Interactive PWR-3 Patch Table ----
+function renderPwrPatchTable() {
+  const tbody = document.getElementById("pwr-patch-tbody");
+  if (!tbody) return;
+  const pc = state.pwrChecks || {};
+  let testedCount = 0;
+  tbody.innerHTML = PWR_CIRCUITS.map(c => {
+    const row = pc[c.id] || {};
+    if (row.tested) testedCount++;
+    return `
+      <tr>
+        <td><strong>${c.id}</strong></td>
+        <td>${c.box}</td>
+        <td>${c.ckt}</td>
+        <td>${c.feeds}</td>
+        <td>${c.w}</td>
+        <td>${c.a}</td>
+        <td>${c.ft}</td>
+        <td>${c.stinger}</td>
+        <td class="chk-cell"><input type="checkbox" data-pwr="${c.id}" data-field="linked" ${row.linked ? "checked" : ""} /></td>
+        <td class="chk-cell"><input type="checkbox" data-pwr="${c.id}" data-field="fed" ${row.fed ? "checked" : ""} /></td>
+        <td class="chk-cell"><input type="checkbox" data-pwr="${c.id}" data-field="tested" ${row.tested ? "checked" : ""} /></td>
+      </tr>
+    `;
+  }).join("");
+  const countEl = document.getElementById("pwr-check-count");
+  if (countEl) countEl.textContent = `${testedCount}/${PWR_CIRCUITS.length} tested`;
+  tbody.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener("change", () => {
+      const id = cb.dataset.pwr;
+      const field = cb.dataset.field;
+      if (!state.pwrChecks) state.pwrChecks = {};
+      if (!state.pwrChecks[id]) state.pwrChecks[id] = {};
+      state.pwrChecks[id][field] = cb.checked;
+      patchFirebase({ [`pwrChecks/${id}/${field}`]: cb.checked });
+      renderPwrPatchTable();
+    });
+  });
+}
+
+// ---- Interactive VID-4 Row Verification ----
+function renderVidRowChecks() {
+  const wrap = document.getElementById("vid-row-checks");
+  if (!wrap) return;
+  const rc = state.rowChecks || {};
+  wrap.innerHTML = [1, 2, 3, 4].map(r => {
+    const key = `row-${r}`;
+    const d = rc[key] || {};
+    const allDone = d.linked && d.fed && d.tested;
+    return `
+      <div class="row-check-card ${allDone ? "all-done" : ""}">
+        <h4><span>Row ${r} (Port ${r})</span><span>${allDone ? "✓ Live" : ""}</span></h4>
+        <label><input type="checkbox" data-row="${key}" data-field="linked" ${d.linked ? "checked" : ""} /> Linked</label>
+        <label><input type="checkbox" data-row="${key}" data-field="fed" ${d.fed ? "checked" : ""} /> Fed</label>
+        <label><input type="checkbox" data-row="${key}" data-field="tested" ${d.tested ? "checked" : ""} /> Tested</label>
+      </div>
+    `;
+  }).join("");
+  wrap.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener("change", () => {
+      const key = cb.dataset.row;
+      const field = cb.dataset.field;
+      if (!state.rowChecks) state.rowChecks = {};
+      if (!state.rowChecks[key]) state.rowChecks[key] = {};
+      state.rowChecks[key][field] = cb.checked;
+      patchFirebase({ [`rowChecks/${key}/${field}`]: cb.checked });
+      renderVidRowChecks();
+    });
+  });
+}
+
+// ---- Live Wind / Anemometer Logger ----
+function windLevel(gust) {
+  if (gust === null || gust === undefined || gust === "" || Number.isNaN(Number(gust))) return { cls: "lvl-ok", msg: "Normal conditions — read tower-top anemometer (not phone app)." };
+  const g = Number(gust);
+  if (g >= 34) return { cls: "lvl-34", msg: "STOP THE SHOW (>34 mph): Clear 23 ft (7 m) front & back. Do not strip panels in it." };
+  if (g >= 30) return { cls: "lvl-30", msg: "30+ mph: Get ready to stop. Dedicated person watches wall & anemometer." };
+  if (g >= 25) return { cls: "lvl-25", msg: "25+ mph: Nobody on towers or ladders. No block setting. Check straps, gaps & clamps." };
+  if (g >= 20) return { cls: "lvl-20", msg: "20+ mph: Stop hanging panels." };
+  return { cls: "lvl-ok", msg: `${g} mph gust — within normal operating range.` };
+}
+
+function renderWindBanner() {
+  const w = state.wind || {};
+  const banner = document.getElementById("wind-banner");
+  const actionText = document.getElementById("wind-action-text");
+  const meta = document.getElementById("wind-meta");
+  const strip = document.getElementById("global-wind-strip");
+  if (!banner) return;
+
+  const activeEl = document.activeElement;
+  if (!activeEl || !["wind-owner", "wind-gust", "wind-forecast"].includes(activeEl.id)) {
+    document.getElementById("wind-owner").value = w.owner || "";
+    document.getElementById("wind-gust").value = w.gust !== undefined && w.gust !== null ? w.gust : "";
+    document.getElementById("wind-forecast").value = w.forecast !== undefined && w.forecast !== null ? w.forecast : "";
+  }
+
+  const info = windLevel(w.gust);
+  banner.className = `wind-banner ${info.cls}`;
+  let forecastWarn = "";
+  if (w.forecast !== undefined && w.forecast !== null && w.forecast !== "") {
+    const f = Number(w.forecast);
+    if (f > 40) forecastWarn = " · Forecast >40 mph: ALL panels down before arrival.";
+    else if (f > 34) forecastWarn = " · Forecast >34 mph: strip top 2 rows early.";
+  }
+  actionText.textContent = info.msg + forecastWarn;
+  meta.textContent = w.updatedAt ? `Updated ${w.updatedAt}` + (w.owner ? ` · Owner: ${w.owner}` : "") : "Not logged yet";
+
+  if (strip) {
+    const g = w.gust !== undefined && w.gust !== null && w.gust !== "" ? Number(w.gust) : 0;
+    const f = w.forecast !== undefined && w.forecast !== null && w.forecast !== "" ? Number(w.forecast) : 0;
+    if (g >= 20 || f > 34) {
+      strip.style.display = "block";
+      strip.className = `wind-banner ${info.cls}`;
+      strip.innerHTML = `<strong>💨 WIND ALERT (${g ? g + " mph gust" : ""}${g && f ? " / " : ""}${f ? f + " mph fcst" : ""}):</strong> ${info.msg}${forecastWarn}`;
+    } else {
+      strip.style.display = "none";
+    }
+  }
+}
+
+document.getElementById("btn-save-wind").addEventListener("click", () => {
+  const owner = document.getElementById("wind-owner").value.trim() || getInitials() || "Crew";
+  const gustRaw = document.getElementById("wind-gust").value.trim();
+  const fcstRaw = document.getElementById("wind-forecast").value.trim();
+  const windData = {
+    owner,
+    gust: gustRaw === "" ? null : Number(gustRaw),
+    forecast: fcstRaw === "" ? null : Number(fcstRaw),
+    updatedAt: nowStamp()
+  };
+  state.wind = windData;
+  patchFirebase({ wind: windData });
+  renderWindBanner();
+  showToast("Wind reading synced to crew");
+});
+
+// ---- Field Notes & Issues Log ----
+function renderIssues() {
+  const wrap = document.getElementById("issues-list");
+  const countEl = document.getElementById("issues-count");
+  if (!wrap) return;
+  const entries = Object.entries(state.issues || {}).sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0));
+  const openCount = entries.filter(([, it]) => !it.resolved).length;
+  if (countEl) countEl.textContent = `${openCount} open`;
+
+  if (!entries.length) {
+    wrap.innerHTML = `<div style="font-size:0.82rem;color:var(--muted);padding:6px 0;">No notes or issues logged yet.</div>`;
+    return;
+  }
+  wrap.innerHTML = entries.map(([id, it]) => `
+    <div class="issue-item ${it.resolved ? "resolved" : ""}">
+      <input type="checkbox" data-issue-id="${id}" ${it.resolved ? "checked" : ""} style="width:18px;height:18px;margin-top:2px;accent-color:var(--green);cursor:pointer;flex-shrink:0;" />
+      <div style="flex:1;min-width:0;">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span class="issue-tag ${it.type || "note"}">${it.type || "note"}</span>
+          <span class="issue-text" style="font-size:0.88rem;word-break:break-word;">${escapeAttr(it.text)}</span>
+        </div>
+        <div class="issue-meta">${escapeAttr(it.stamp || "")}${it.resolved && it.resolvedStamp ? ` · Resolved ${escapeAttr(it.resolvedStamp)}` : ""}</div>
+      </div>
+      <button class="btn danger" data-del-issue="${id}" style="padding:3px 8px;font-size:0.72rem;">✕</button>
+    </div>
+  `).join("");
+
+  wrap.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener("change", () => {
+      const id = cb.dataset.issueId;
+      if (!state.issues[id]) return;
+      state.issues[id].resolved = cb.checked;
+      const updates = { [`issues/${id}/resolved`]: cb.checked };
+      if (cb.checked) {
+        const rs = nowStamp();
+        state.issues[id].resolvedStamp = rs;
+        updates[`issues/${id}/resolvedStamp`] = rs;
+      } else {
+        delete state.issues[id].resolvedStamp;
+        updates[`issues/${id}/resolvedStamp`] = null;
+      }
+      patchFirebase(updates);
+      renderIssues();
+    });
+  });
+
+  wrap.querySelectorAll("[data-del-issue]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.delIssue;
+      delete state.issues[id];
+      patchFirebase({ [`issues/${id}`]: null });
+      renderIssues();
+    });
+  });
+}
+
+document.getElementById("btn-add-issue").addEventListener("click", () => {
+  const inp = document.getElementById("issue-input");
+  const text = inp.value.trim();
+  if (!text) return;
+  const type = document.getElementById("issue-type").value;
+  const id = `i_${Date.now()}`;
+  const item = { text, type, resolved: false, ts: Date.now(), stamp: nowStamp() };
+  if (!state.issues) state.issues = {};
+  state.issues[id] = item;
+  inp.value = "";
+  patchFirebase({ [`issues/${id}`]: item });
+  renderIssues();
+});
+document.getElementById("issue-input").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") document.getElementById("btn-add-issue").click();
+});
+
+// ---- End-of-Day / Multi-Night Closeout ----
+const closeoutDateInput = document.getElementById("closeout-date");
+if (closeoutDateInput) {
+  closeoutDateInput.value = selectedCloseoutDate;
+  closeoutDateInput.addEventListener("change", () => {
+    if (closeoutDateInput.value) {
+      selectedCloseoutDate = closeoutDateInput.value;
+      renderCloseout();
+    }
+  });
+}
+document.getElementById("btn-closeout-today").addEventListener("click", () => {
+  selectedCloseoutDate = getTodayHST();
+  if (closeoutDateInput) closeoutDateInput.value = selectedCloseoutDate;
+  renderCloseout();
+});
+
+const closeoutNotesTimers = {};
+function renderCloseout() {
+  const wrap = document.getElementById("closeout-checklist");
+  const logBody = document.getElementById("closeout-log-tbody");
+  if (!wrap || !logBody) return;
+
+  const day = (state.closeouts && state.closeouts[selectedCloseoutDate]) || { checks: {}, stamps: {}, notes: "", completed: false };
+  const checks = day.checks || {};
+  const stamps = day.stamps || {};
+  const doneCount = CLOSEOUT_ITEMS.filter(it => checks[it.id]).length;
+
+  document.getElementById("closeout-count").textContent = `${doneCount}/${CLOSEOUT_ITEMS.length} done`;
+  document.getElementById("closeout-status-badge").innerHTML = day.completed ? `<span class="status-pill-done">✓ Completed</span>` : "";
+  document.getElementById("btn-reopen-night").style.display = day.completed ? "inline-block" : "none";
+  document.getElementById("closeout-completed-meta").textContent = day.completed && day.completedAt ? `Logged ${day.completedAt}` : "";
+
+  const notesEl = document.getElementById("closeout-notes");
+  if (document.activeElement !== notesEl) {
+    notesEl.value = day.notes || "";
+  }
+
+  wrap.innerHTML = CLOSEOUT_ITEMS.map(it => {
+    const checked = !!checks[it.id];
+    const st = checked && stamps[it.id] ? ` <span style="font-size:0.72rem;color:var(--green);">(${escapeAttr(stamps[it.id])})</span>` : "";
+    return `
+      <label class="check-row ${checked ? "checked" : ""}">
+        <input type="checkbox" data-co-id="${it.id}" ${checked ? "checked" : ""} />
+        <span class="item-text">${it.text}${st}</span>
+      </label>
+    `;
+  }).join("");
+
+  wrap.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener("change", () => {
+      const id = cb.dataset.coId;
+      if (!state.closeouts) state.closeouts = {};
+      if (!state.closeouts[selectedCloseoutDate]) state.closeouts[selectedCloseoutDate] = { checks: {}, stamps: {} };
+      if (!state.closeouts[selectedCloseoutDate].checks) state.closeouts[selectedCloseoutDate].checks = {};
+      if (!state.closeouts[selectedCloseoutDate].stamps) state.closeouts[selectedCloseoutDate].stamps = {};
+      state.closeouts[selectedCloseoutDate].checks[id] = cb.checked;
+      const updates = { [`closeouts/${selectedCloseoutDate}/checks/${id}`]: cb.checked };
+      if (cb.checked) {
+        const s = nowStamp();
+        state.closeouts[selectedCloseoutDate].stamps[id] = s;
+        updates[`closeouts/${selectedCloseoutDate}/stamps/${id}`] = s;
+      } else {
+        delete state.closeouts[selectedCloseoutDate].stamps[id];
+        updates[`closeouts/${selectedCloseoutDate}/stamps/${id}`] = null;
+      }
+      patchFirebase(updates);
+      renderCloseout();
+    });
+  });
+
+  // Render Multi-Night Log (all completed days, newest first)
+  const completedDays = Object.entries(state.closeouts || {})
+    .filter(([, d]) => d && d.completed)
+    .sort((a, b) => b[0].localeCompare(a[0]));
+
+  document.getElementById("closeout-log-count").textContent = `${completedDays.length} night${completedDays.length === 1 ? "" : "s"}`;
+  if (!completedDays.length) {
+    logBody.innerHTML = `<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:12px;">No completed nights logged yet.</td></tr>`;
+  } else {
+    logBody.innerHTML = completedDays.map(([dateStr, d]) => {
+      const c = d.checks || {};
+      const cnt = CLOSEOUT_ITEMS.filter(it => c[it.id]).length;
+      const wStr = d.windSummary ? escapeAttr(d.windSummary) : "—";
+      const byStr = escapeAttr(d.completedAt || "—");
+      const nStr = d.notes ? escapeAttr(d.notes) : "—";
+      return `
+        <tr>
+          <td><strong>${dateStr}</strong></td>
+          <td>${cnt}/${CLOSEOUT_ITEMS.length}</td>
+          <td>${wStr}</td>
+          <td>${byStr}</td>
+          <td style="white-space:normal;min-width:140px;">${nStr}</td>
+          <td><button class="btn" data-open-date="${dateStr}" style="padding:3px 8px;font-size:0.72rem;">View</button></td>
+        </tr>
+      `;
+    }).join("");
+    logBody.querySelectorAll("[data-open-date]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedCloseoutDate = btn.dataset.openDate;
+        if (closeoutDateInput) closeoutDateInput.value = selectedCloseoutDate;
+        renderCloseout();
+      });
+    });
+  }
+}
+
+document.getElementById("closeout-notes").addEventListener("input", (e) => {
+  const val = e.target.value;
+  if (!state.closeouts) state.closeouts = {};
+  if (!state.closeouts[selectedCloseoutDate]) state.closeouts[selectedCloseoutDate] = {};
+  state.closeouts[selectedCloseoutDate].notes = val;
+  saveCache();
+  clearTimeout(closeoutNotesTimers[selectedCloseoutDate]);
+  closeoutNotesTimers[selectedCloseoutDate] = setTimeout(() => {
+    patchFirebase({ [`closeouts/${selectedCloseoutDate}/notes`]: val });
+  }, 450);
+});
+
+document.getElementById("btn-complete-night").addEventListener("click", () => {
+  const w = state.wind || {};
+  const windParts = [];
+  if (w.gust !== undefined && w.gust !== null && w.gust !== "") windParts.push(`${w.gust} mph gust`);
+  if (w.forecast !== undefined && w.forecast !== null && w.forecast !== "") windParts.push(`fcst ${w.forecast} mph`);
+  const windSummary = windParts.join(" / ") || "Not logged";
+  const completedAt = nowStamp();
+  const notes = document.getElementById("closeout-notes").value.trim();
+
+  if (!state.closeouts) state.closeouts = {};
+  if (!state.closeouts[selectedCloseoutDate]) state.closeouts[selectedCloseoutDate] = { checks: {}, stamps: {} };
+  state.closeouts[selectedCloseoutDate].completed = true;
+  state.closeouts[selectedCloseoutDate].completedAt = completedAt;
+  state.closeouts[selectedCloseoutDate].windSummary = windSummary;
+  state.closeouts[selectedCloseoutDate].notes = notes;
+
+  patchFirebase({
+    [`closeouts/${selectedCloseoutDate}/completed`]: true,
+    [`closeouts/${selectedCloseoutDate}/completedAt`]: completedAt,
+    [`closeouts/${selectedCloseoutDate}/windSummary`]: windSummary,
+    [`closeouts/${selectedCloseoutDate}/notes`]: notes
+  });
+  showToast(`Closeout logged for ${selectedCloseoutDate}`);
+  renderCloseout();
+});
+
+document.getElementById("btn-reopen-night").addEventListener("click", () => {
+  if (!state.closeouts || !state.closeouts[selectedCloseoutDate]) return;
+  state.closeouts[selectedCloseoutDate].completed = false;
+  patchFirebase({ [`closeouts/${selectedCloseoutDate}/completed`]: false });
+  showToast(`Reopened ${selectedCloseoutDate}`);
+  renderCloseout();
 });
 
 // Initial render from local cache while Firebase connects
