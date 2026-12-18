@@ -608,6 +608,54 @@
   .wx-metric .wx-val { font-size: 1.05rem; font-weight: 800; margin-top: 2px; color: var(--text); }
   .wx-metric .wx-sub { font-size: 0.72rem; color: var(--muted); margin-top: 1px; }
 
+
+  /* Custom add-item bars (To-Do & Pull List) */
+  .add-item-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    align-items: center;
+  }
+  .add-item-bar input[type="text"],
+  .add-item-bar select {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.86rem;
+    outline: none;
+  }
+  .add-item-bar input[type="text"]:focus,
+  .add-item-bar select:focus { border-color: var(--accent); }
+  .custom-tag {
+    display: inline-block;
+    font-size: 0.64rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: rgba(56,189,248,0.16);
+    color: var(--accent);
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .del-custom-btn {
+    margin-left: auto;
+    background: var(--red-bg);
+    border: 1px solid rgba(239,68,68,0.4);
+    color: #fca5a5;
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .del-custom-btn:hover { background: rgba(239,68,68,0.28); }
+
 </style>
 </head>
 <body>
@@ -688,7 +736,11 @@
   <!-- BUILD & BALLAST TAB -->
   <section id="tab-build" class="tab-panel">
     <div class="card">
-      <h2>Build Order Milestones <span class="cat-count" id="build-order-count"></span></h2>
+      <h2>Build Order Milestones / To-Do <span class="cat-count" id="build-order-count"></span></h2>
+      <div class="add-item-bar" style="margin-bottom:8px;">
+        <input type="text" id="custom-todo-input" placeholder="Add a to-do item or build milestone..." style="flex:1;min-width:200px;" />
+        <button class="btn primary" id="btn-add-todo">+ Add To-Do</button>
+      </div>
       <div id="build-order-list"></div>
     </div>
 
@@ -829,6 +881,16 @@
       </label>
     </div>
     <div class="toolbar" id="cat-filters"></div>
+    <div class="card" style="padding:12px 14px;margin-bottom:12px;">
+      <div style="font-size:0.78rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:0.03em;margin-bottom:8px;">+ Add Item to Pull / Pack List</div>
+      <div class="add-item-bar" style="margin-bottom:0;">
+        <input type="text" id="custom-pull-qty" placeholder="Qty (opt.)" style="width:88px;text-align:center;" />
+        <input type="text" id="custom-pull-text" placeholder="Item name (e.g. Spare HDMI coupler)" style="flex:2;min-width:170px;" />
+        <input type="text" id="custom-pull-sub" placeholder="Note / location (opt.)" style="flex:1.2;min-width:130px;" />
+        <select id="custom-pull-cat"></select>
+        <button class="btn primary" id="btn-add-pull">+ Add</button>
+      </div>
+    </div>
     <div id="pull-list-container"></div>
   </section>
 
@@ -1720,11 +1782,13 @@ function loadCache() {
         rowChecks: p.rowChecks || {},
         issues: p.issues || {},
         closeouts: p.closeouts || {},
-        weatherLog: p.weatherLog || {}
+        weatherLog: p.weatherLog || {},
+        customTodos: p.customTodos || {},
+        customPullItems: p.customPullItems || {}
       };
     }
   } catch (e) {}
-  return { schedule: {}, checks: {}, notes: {}, stamps: {}, wind: {}, pwrChecks: {}, rowChecks: {}, issues: {}, closeouts: {}, weatherLog: {} };
+  return { schedule: {}, checks: {}, notes: {}, stamps: {}, wind: {}, pwrChecks: {}, rowChecks: {}, issues: {}, closeouts: {}, weatherLog: {}, customTodos: {}, customPullItems: {} };
 }
 
 function saveCache() {
@@ -1973,15 +2037,66 @@ function renderSchedule() {
   }
 }
 
+function getMergedBuildOrder() {
+  const extras = Object.entries(state.customTodos || {})
+    .sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0))
+    .map(([id, it]) => ({ id, text: it.text, isCustom: true, addedBy: it.addedBy || "" }));
+  return [...BUILD_ORDER, ...extras];
+}
+
+function getMergedPullCategories() {
+  const extrasByCat = {};
+  Object.entries(state.customPullItems || {})
+    .sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0))
+    .forEach(([id, it]) => {
+      const cat = it.category || "Also Pack (Page 1)";
+      if (!extrasByCat[cat]) extrasByCat[cat] = [];
+      extrasByCat[cat].push({
+        id,
+        qty: (it.qty && String(it.qty).trim()) ? String(it.qty).trim() : "1",
+        text: it.text,
+        sub: it.sub || "",
+        isCustom: true
+      });
+    });
+
+  const merged = PULL_CATEGORIES.map(c => ({
+    name: c.name,
+    note: c.note,
+    items: [...c.items, ...(extrasByCat[c.name] || [])]
+  }));
+
+  // Any custom categories not in PULL_CATEGORIES
+  Object.keys(extrasByCat).forEach(catName => {
+    if (!PULL_CATEGORIES.some(c => c.name === catName)) {
+      merged.push({ name: catName, items: extrasByCat[catName] });
+    }
+  });
+  return merged;
+}
+
+function populateCustomPullCategories() {
+  const sel = document.getElementById("custom-pull-cat");
+  if (!sel) return;
+  const currentVal = sel.value;
+  const names = PULL_CATEGORIES.map(c => c.name);
+  sel.innerHTML = names.map(n => `<option value="${escapeAttr(n)}">${escapeAttr(n)}</option>`).join("");
+  if (currentVal && names.includes(currentVal)) sel.value = currentVal;
+}
+
 function renderCheckGroup(containerId, items) {
   const wrap = document.getElementById(containerId);
+  if (!wrap) return;
   wrap.innerHTML = items.map(it => {
     const checked = !!state.checks[it.id];
-    const stamp = checked && state.stamps[it.id] ? ` <span style="font-size:0.72rem;color:var(--green);">(${state.stamps[it.id]})</span>` : "";
+    const stamp = checked && state.stamps[it.id] ? ` <span style="font-size:0.72rem;color:var(--green);">(${escapeAttr(state.stamps[it.id])})</span>` : "";
+    const tag = it.isCustom ? `<span class="custom-tag">Added${it.addedBy ? ` · ${escapeAttr(it.addedBy)}` : ""}</span>` : "";
+    const delBtn = it.isCustom ? `<button type="button" class="del-custom-btn" data-del-todo="${it.id}" title="Remove item">✕</button>` : "";
     return `
-      <label class="check-row ${checked ? "checked" : ""}">
+      <label class="check-row ${checked ? "checked" : ""}" style="align-items:center;">
         <input type="checkbox" data-check-id="${it.id}" ${checked ? "checked" : ""} />
-        <span class="item-text">${it.text}${stamp}</span>
+        <span class="item-text" style="flex:1;">${escapeAttr(it.text)}${tag}${stamp}</span>
+        ${delBtn}
       </label>
     `;
   }).join("");
@@ -1999,7 +2114,23 @@ function renderCheckGroup(containerId, items) {
         updates[`stamps/${id}`] = null;
       }
       patchFirebase(updates);
-      renderCheckGroup(containerId, items);
+      renderCheckGroup(containerId, containerId === "build-order-list" ? getMergedBuildOrder() : items);
+    });
+  });
+  wrap.querySelectorAll("[data-del-todo]").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const id = btn.dataset.delTodo;
+      if (state.customTodos) delete state.customTodos[id];
+      delete state.checks[id];
+      delete state.stamps[id];
+      patchFirebase({
+        [`customTodos/${id}`]: null,
+        [`checks/${id}`]: null,
+        [`stamps/${id}`]: null
+      });
+      renderCheckGroup("build-order-list", getMergedBuildOrder());
     });
   });
 }
@@ -2023,8 +2154,9 @@ function renderPullList() {
   const q = (document.getElementById("pull-search").value || "").trim().toLowerCase();
   const hideChecked = document.getElementById("hide-checked").checked;
   const wrap = document.getElementById("pull-list-container");
+  const cats = getMergedPullCategories();
 
-  const blocks = PULL_CATEGORIES
+  const blocks = cats
     .filter(c => activeCategory === "All" || c.name === activeCategory)
     .map(cat => {
       const total = cat.items.length;
@@ -2038,20 +2170,24 @@ function renderPullList() {
       return `
         <div class="card">
           <div class="cat-header">
-            <span>${cat.name}</span>
+            <span>${escapeAttr(cat.name)}</span>
             <span class="cat-count">${done}/${total} packed</span>
           </div>
-          ${cat.note ? `<div style="font-size:0.79rem;color:var(--muted);margin-bottom:8px;">${cat.note}</div>` : ""}
+          ${cat.note ? `<div style="font-size:0.79rem;color:var(--muted);margin-bottom:8px;">${escapeAttr(cat.note)}</div>` : ""}
           ${visible.map(it => {
             const checked = !!state.checks[it.id];
+            const tag = it.isCustom ? `<span class="custom-tag">Added</span>` : "";
+            const delBtn = it.isCustom ? `<button type="button" class="del-custom-btn" data-del-pull="${it.id}" title="Remove item">✕</button>` : "";
+            const stamp = checked && state.stamps[it.id] ? ` <span style="font-size:0.72rem;color:var(--green);">(${escapeAttr(state.stamps[it.id])})</span>` : "";
             return `
               <label class="check-row ${checked ? "checked" : ""}">
                 <input type="checkbox" data-pull-id="${it.id}" ${checked ? "checked" : ""} />
-                <span class="qty-badge">${it.qty}</span>
-                <span class="item-text">
-                  ${it.text}
-                  ${it.sub ? `<span class="item-sub">${it.sub}</span>` : ""}
+                <span class="qty-badge">${escapeAttr(it.qty)}</span>
+                <span class="item-text" style="flex:1;">
+                  ${escapeAttr(it.text)}${tag}${stamp}
+                  ${it.sub ? `<span class="item-sub">${escapeAttr(it.sub)}</span>` : ""}
                 </span>
+                ${delBtn}
               </label>
             `;
           }).join("")}
@@ -2077,6 +2213,22 @@ function renderPullList() {
       renderPullList();
     });
   });
+  wrap.querySelectorAll("[data-del-pull]").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const id = btn.dataset.delPull;
+      if (state.customPullItems) delete state.customPullItems[id];
+      delete state.checks[id];
+      delete state.stamps[id];
+      patchFirebase({
+        [`customPullItems/${id}`]: null,
+        [`checks/${id}`]: null,
+        [`stamps/${id}`]: null
+      });
+      renderPullList();
+    });
+  });
 }
 
 function updateStats() {
@@ -2084,16 +2236,17 @@ function updateStats() {
   document.getElementById("stat-sched").textContent = `${sDone}/${SCHEDULE.length}`;
   document.getElementById("bar-sched").style.width = `${Math.round((sDone/SCHEDULE.length)*100)}%`;
 
-  const boDone = BUILD_ORDER.filter(x => state.checks[x.id]).length;
+  const boAll = getMergedBuildOrder();
+  const boDone = boAll.filter(x => state.checks[x.id]).length;
   const blDone = BALLAST_CHECKS.filter(x => state.checks[x.id]).length;
-  const bTotal = BUILD_ORDER.length + BALLAST_CHECKS.length;
+  const bTotal = boAll.length + BALLAST_CHECKS.length;
   const bDone = boDone + blDone;
   document.getElementById("stat-build").textContent = `${bDone}/${bTotal}`;
   document.getElementById("bar-build").style.width = `${Math.round((bDone/bTotal)*100)}%`;
-  document.getElementById("build-order-count").textContent = `${boDone}/${BUILD_ORDER.length}`;
+  document.getElementById("build-order-count").textContent = `${boDone}/${boAll.length}`;
   document.getElementById("ballast-check-count").textContent = `${blDone}/${BALLAST_CHECKS.length}`;
 
-  const allPull = PULL_CATEGORIES.flatMap(c => c.items);
+  const allPull = getMergedPullCategories().flatMap(c => c.items);
   const pDone = allPull.filter(x => state.checks[x.id]).length;
   document.getElementById("stat-pull").textContent = `${pDone}/${allPull.length}`;
   document.getElementById("bar-pull").style.width = `${Math.round((pDone/allPull.length)*100)}%`;
@@ -2101,7 +2254,7 @@ function updateStats() {
 
 function renderAll() {
   renderSchedule();
-  renderCheckGroup("build-order-list", BUILD_ORDER);
+  renderCheckGroup("build-order-list", getMergedBuildOrder());
   renderCheckGroup("ballast-check-list", BALLAST_CHECKS);
   renderPullList();
   renderPwrPatchTable();
@@ -2132,10 +2285,12 @@ onValue(stateRef, (snapshot) => {
       rowChecks: live.rowChecks || {},
       issues: live.issues || {},
       closeouts: live.closeouts || {},
-      weatherLog: live.weatherLog || {}
+      weatherLog: live.weatherLog || {},
+      customTodos: live.customTodos || {},
+      customPullItems: live.customPullItems || {}
     };
   } else {
-    state = { schedule: {}, checks: {}, notes: {}, stamps: {}, wind: {}, pwrChecks: {}, rowChecks: {}, issues: {}, closeouts: {}, weatherLog: {} };
+    state = { schedule: {}, checks: {}, notes: {}, stamps: {}, wind: {}, pwrChecks: {}, rowChecks: {}, issues: {}, closeouts: {}, weatherLog: {}, customTodos: {}, customPullItems: {} };
   }
   saveCache();
   renderAll();
@@ -2160,9 +2315,10 @@ document.getElementById("hide-checked").addEventListener("change", renderPullLis
 document.getElementById("btn-copy-summary").addEventListener("click", async () => {
   const sDone = SCHEDULE.filter(s => state.schedule[s.id] === "done").length;
   const sProg = SCHEDULE.filter(s => state.schedule[s.id] === "in-progress").map(s => `${s.time} (${s.title})`);
-  const bTotal = BUILD_ORDER.length + BALLAST_CHECKS.length;
-  const bDone = [...BUILD_ORDER, ...BALLAST_CHECKS].filter(x => state.checks[x.id]).length;
-  const allPull = PULL_CATEGORIES.flatMap(c => c.items);
+  const boAll = getMergedBuildOrder();
+  const bTotal = boAll.length + BALLAST_CHECKS.length;
+  const bDone = [...boAll, ...BALLAST_CHECKS].filter(x => state.checks[x.id]).length;
+  const allPull = getMergedPullCategories().flatMap(c => c.items);
   const pDone = allPull.filter(x => state.checks[x.id]).length;
   const summary = [
     `Show Aloha Crew Update (${nowStamp()})`,
@@ -2216,7 +2372,7 @@ document.getElementById("btn-reset").addEventListener("click", () => {
     if (answer !== null) showToast("Reset cancelled (must type RESET)");
     return;
   }
-  overwriteFirebase({ schedule: {}, checks: {}, notes: {}, stamps: {}, wind: {}, weatherLog: {}, pwrChecks: {}, rowChecks: {}, issues: {}, closeouts: {} });
+  overwriteFirebase({ schedule: {}, checks: {}, notes: {}, stamps: {}, wind: {}, weatherLog: {}, pwrChecks: {}, rowChecks: {}, issues: {}, closeouts: {}, customTodos: {}, customPullItems: {} });
   showToast("All live progress cleared.");
 });
 
@@ -2823,6 +2979,61 @@ document.getElementById("btn-reopen-night").addEventListener("click", () => {
   patchFirebase({ [`closeouts/${selectedCloseoutDate}/completed`]: false });
   showToast(`Reopened ${selectedCloseoutDate}`);
   renderCloseout();
+});
+
+
+// ---- Add Custom To-Do (Build Order Milestone) ----
+document.getElementById("btn-add-todo").addEventListener("click", () => {
+  const inp = document.getElementById("custom-todo-input");
+  const text = inp.value.trim();
+  if (!text) {
+    inp.focus();
+    return;
+  }
+  const id = `ct_${Date.now()}`;
+  const item = { text, ts: Date.now(), addedBy: getInitials() || "" };
+  if (!state.customTodos) state.customTodos = {};
+  state.customTodos[id] = item;
+  inp.value = "";
+  patchFirebase({ [`customTodos/${id}`]: item });
+  renderCheckGroup("build-order-list", getMergedBuildOrder());
+  showToast("To-do item added");
+});
+document.getElementById("custom-todo-input").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") document.getElementById("btn-add-todo").click();
+});
+
+// ---- Add Custom Pull / Pack Item ----
+populateCustomPullCategories();
+document.getElementById("btn-add-pull").addEventListener("click", () => {
+  const qtyInp = document.getElementById("custom-pull-qty");
+  const textInp = document.getElementById("custom-pull-text");
+  const subInp = document.getElementById("custom-pull-sub");
+  const catSel = document.getElementById("custom-pull-cat");
+  const text = textInp.value.trim();
+  if (!text) {
+    textInp.focus();
+    return;
+  }
+  const qty = qtyInp.value.trim() || "1";
+  const sub = subInp.value.trim();
+  const category = catSel.value || "Also Pack (Page 1)";
+  const id = `cp_${Date.now()}`;
+  const item = { qty, text, sub, category, ts: Date.now(), addedBy: getInitials() || "" };
+  if (!state.customPullItems) state.customPullItems = {};
+  state.customPullItems[id] = item;
+  qtyInp.value = "";
+  textInp.value = "";
+  subInp.value = "";
+  patchFirebase({ [`customPullItems/${id}`]: item });
+  renderPullList();
+  showToast(`Added "${text}" (${qty}) to ${category}`);
+});
+document.getElementById("custom-pull-text").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") document.getElementById("btn-add-pull").click();
+});
+document.getElementById("custom-pull-qty").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") document.getElementById("btn-add-pull").click();
 });
 
 // Initial render from local cache while Firebase connects
