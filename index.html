@@ -1311,18 +1311,28 @@
           <strong style="font-size:0.98rem;">🌤 Live Weather &amp; Wind — Honolulu Hale</strong>
           <div style="font-size:0.84rem;margin-top:2px;" id="wind-action-text">Fetching live weather data from Open-Meteo…</div>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
           <span style="font-size:0.74rem;color:var(--muted);" id="wind-meta">Updating…</span>
+          <button class="btn" id="btn-toggle-global-wind" style="padding:4px 9px;font-size:0.74rem;" title="Toggle whether the wind alert strip also appears on other tabs">Banner on all tabs: Off</button>
           <button class="btn" id="btn-refresh-wx" style="padding:4px 10px;font-size:0.76rem;">↻ Refresh</button>
         </div>
       </div>
       <div class="wx-metrics" id="wx-metrics">
-        <div class="wx-metric"><div class="wx-lbl">Condition</div><div class="wx-val" id="wx-cond">—</div></div>
+        <div class="wx-metric"><div class="wx-lbl">Condition</div><div class="wx-val" id="wx-cond">—</div><div class="wx-sub" id="wx-rain-sub">Rain: —</div></div>
         <div class="wx-metric"><div class="wx-lbl">Temp</div><div class="wx-val" id="wx-temp">—</div><div class="wx-sub" id="wx-hum">Humidity: —</div></div>
         <div class="wx-metric"><div class="wx-lbl">Wind</div><div class="wx-val" id="wx-wind">—</div><div class="wx-sub" id="wx-dir">Direction: —</div></div>
-        <div class="wx-metric"><div class="wx-lbl">Current Gust</div><div class="wx-val" id="wx-gust">—</div><div class="wx-sub">10 m model</div></div>
-        <div class="wx-metric"><div class="wx-lbl">Overnight Max</div><div class="wx-val" id="wx-fcst">—</div><div class="wx-sub">Next 12h gusts</div></div>
-        <div class="wx-metric"><div class="wx-lbl">Rain / Precip</div><div class="wx-val" id="wx-rain">—</div><div class="wx-sub" id="wx-pop">Chance: —</div></div>
+        <div class="wx-metric"><div class="wx-lbl">Current Gust</div><div class="wx-val" id="wx-gust">—</div><div class="wx-sub" id="wx-gust-sub">Model 10 m</div></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding-top:8px;border-top:1px dashed rgba(148,163,184,0.22);font-size:0.76rem;color:var(--muted);">
+        <span>12h model peak gust: <strong id="wx-fcst" style="color:#cbd5e1;font-weight:600;">—</strong> (open-exposure estimate)</span>
+        <label style="display:inline-flex;align-items:center;gap:6px;">
+          Site exposure:
+          <select id="wx-exposure" style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:3px 6px;font-size:0.74rem;">
+            <option value="0.75" selected>Sheltered lawn (~0.75×)</option>
+            <option value="0.65">Behind building (~0.65×)</option>
+            <option value="1.0">Raw open 10 m (1.0×)</option>
+          </select>
+        </label>
       </div>
     </div>
 
@@ -2349,6 +2359,19 @@ const WX_URL = `https://api.open-meteo.com/v1/forecast?latitude=${HALE_LAT}&long
 let latestLiveWx = null;
 let lastWxFetchMs = 0;
 
+const GLOBAL_WIND_KEY = "show_aloha_global_wind_banner_v1";
+const WX_EXPOSURE_KEY = "show_aloha_wx_exposure_v1";
+
+let showGlobalWindAllTabs = (() => {
+  try { return localStorage.getItem(GLOBAL_WIND_KEY) === "1"; } catch (e) { return false; }
+})();
+let wxExposureFactor = (() => {
+  try {
+    const v = parseFloat(localStorage.getItem(WX_EXPOSURE_KEY));
+    return [0.65, 0.75, 1.0].includes(v) ? v : 0.75;
+  } catch (e) { return 0.75; }
+})();
+
 function wmoToText(code) {
   const map = {
     0: "Clear", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
@@ -2372,11 +2395,18 @@ function windLevel(gust) {
     return { cls: "lvl-ok", msg: "Waiting for live Honolulu Hale wind data…" };
   }
   const g = Number(gust);
-  if (g >= 34) return { cls: "lvl-34", msg: "STOP THE SHOW (>34 mph): Clear 23 ft (7 m) front & back. Do not strip panels in it." };
-  if (g >= 30) return { cls: "lvl-30", msg: "30+ mph: Get ready to stop. Watch the wall and live gusts closely." };
-  if (g >= 25) return { cls: "lvl-25", msg: "25+ mph: Nobody on towers or ladders. No block setting. Check straps, gaps & clamps." };
-  if (g >= 20) return { cls: "lvl-20", msg: "20+ mph: Stop hanging panels." };
-  return { cls: "lvl-ok", msg: `${g} mph gust — within normal operating range.` };
+  if (g >= 34) return { cls: "lvl-34", msg: "High gust estimate (>34 mph): Verify on site. If confirmed at wall, clear 23 ft (7 m) front & back." };
+  if (g >= 30) return { cls: "lvl-30", msg: "30+ mph est.: Watch the wall and on-site anemometer closely." };
+  if (g >= 25) return { cls: "lvl-25", msg: "25+ mph est.: Verify gusts before ladders, towers, or block moves." };
+  if (g >= 20) return { cls: "lvl-20", msg: "20+ mph est.: Check on-site gusts before hanging panels." };
+  return { cls: "lvl-ok", msg: `${Math.round(g)} mph est. gust — within normal operating range.` };
+}
+
+function updateGlobalWindToggleBtn() {
+  const btn = document.getElementById("btn-toggle-global-wind");
+  if (!btn) return;
+  btn.textContent = showGlobalWindAllTabs ? "Banner on all tabs: On" : "Banner on all tabs: Off";
+  btn.classList.toggle("alerts-on", showGlobalWindAllTabs);
 }
 
 function renderWindBanner() {
@@ -2388,49 +2418,68 @@ function renderWindBanner() {
   const countEl = document.getElementById("wx-log-count");
   if (!banner) return;
 
+  updateGlobalWindToggleBtn();
+  const expSel = document.getElementById("wx-exposure");
+  if (expSel && expSel.value !== String(wxExposureFactor)) {
+    expSel.value = String(wxExposureFactor);
+  }
+
   const w = latestLiveWx || state.wind || {};
   const hasData = w.gust !== undefined && w.gust !== null;
+  const f = wxExposureFactor;
+
+  const adjWind = w.windSpeed !== undefined && w.windSpeed !== null ? Number(w.windSpeed) * f : null;
+  const adjGust = w.gust !== undefined && w.gust !== null ? Number(w.gust) * f : null;
+  const adjFcst = w.forecast !== undefined && w.forecast !== null ? Number(w.forecast) * f : null;
 
   const condEl = document.getElementById("wx-cond");
+  const rainSubEl = document.getElementById("wx-rain-sub");
   const tempEl = document.getElementById("wx-temp");
   const humEl = document.getElementById("wx-hum");
   const windEl = document.getElementById("wx-wind");
   const dirEl = document.getElementById("wx-dir");
   const gustEl = document.getElementById("wx-gust");
+  const gustSubEl = document.getElementById("wx-gust-sub");
   const fcstEl = document.getElementById("wx-fcst");
-  const rainEl = document.getElementById("wx-rain");
-  const popEl = document.getElementById("wx-pop");
 
   if (hasData) {
     if (condEl) condEl.textContent = w.condition || "—";
+    if (rainSubEl) {
+      const pTxt = w.precip !== undefined && w.precip !== null ? `${Number(w.precip).toFixed(2)} in` : "0.00 in";
+      const popTxt = w.pop !== undefined && w.pop !== null ? `${Math.round(w.pop)}%` : "—";
+      rainSubEl.textContent = `Rain: ${pTxt} (${popTxt})`;
+    }
     if (tempEl) tempEl.textContent = w.temp !== undefined && w.temp !== null ? `${Math.round(w.temp)}°F` : "—";
     if (humEl) humEl.textContent = w.humidity !== undefined && w.humidity !== null ? `Humidity: ${Math.round(w.humidity)}%` : "Humidity: —";
-    if (windEl) windEl.textContent = w.windSpeed !== undefined && w.windSpeed !== null ? `${Math.round(w.windSpeed)} mph` : "—";
-    if (dirEl) dirEl.textContent = `Dir: ${w.windDir !== undefined && w.windDir !== null ? `${degToCompass(w.windDir)} (${Math.round(w.windDir)}°)` : "—"}`;
-    if (gustEl) gustEl.textContent = `${Math.round(w.gust)} mph`;
-    if (fcstEl) fcstEl.textContent = w.forecast !== undefined && w.forecast !== null ? `${Math.round(w.forecast)} mph` : "—";
-    if (rainEl) rainEl.textContent = w.precip !== undefined && w.precip !== null ? `${Number(w.precip).toFixed(2)} in` : "0.00 in";
-    if (popEl) popEl.textContent = w.pop !== undefined && w.pop !== null ? `Chance: ${Math.round(w.pop)}%` : "Chance: —";
+    if (windEl) windEl.textContent = adjWind !== null ? `${Math.round(adjWind)} mph` : "—";
+    if (dirEl) {
+      const dTxt = w.windDir !== undefined && w.windDir !== null ? `${degToCompass(w.windDir)} (${Math.round(w.windDir)}°)` : "—";
+      const rawTxt = f < 1 && w.windSpeed !== undefined && w.windSpeed !== null ? ` · raw ${Math.round(w.windSpeed)}` : "";
+      dirEl.textContent = `${dTxt}${rawTxt}`;
+    }
+    if (gustEl) gustEl.textContent = adjGust !== null ? `${Math.round(adjGust)} mph` : "—";
+    if (gustSubEl) {
+      gustSubEl.textContent = f < 1 ? `Site est. (raw 10 m: ${Math.round(w.gust)} mph)` : "Raw open 10 m model";
+    }
+    if (fcstEl) {
+      fcstEl.textContent = adjFcst !== null
+        ? (f < 1 ? `~${Math.round(adjFcst)} mph (raw ${Math.round(w.forecast)})` : `${Math.round(w.forecast)} mph`)
+        : "—";
+    }
   }
 
-  const info = windLevel(w.gust);
+  const info = windLevel(adjGust);
   banner.className = `wind-banner ${info.cls}`;
-  let forecastWarn = "";
-  if (w.forecast !== undefined && w.forecast !== null && w.forecast !== "") {
-    const f = Number(w.forecast);
-    if (f > 40) forecastWarn = " · Next 12h forecast >40 mph: ALL panels down before arrival.";
-    else if (f > 34) forecastWarn = " · Next 12h forecast >34 mph: strip top 2 rows early.";
-  }
-  actionText.textContent = info.msg + forecastWarn;
+  actionText.textContent = info.msg;
   meta.textContent = w.updatedAt ? `Live · ${w.updatedAt}` : "Updating…";
 
+  // Only show the global alert strip on other tabs if user opted in ("Banner on all tabs: On")
   if (strip) {
-    const g = w.gust !== undefined && w.gust !== null && w.gust !== "" ? Number(w.gust) : 0;
-    const f = w.forecast !== undefined && w.forecast !== null && w.forecast !== "" ? Number(w.forecast) : 0;
-    if (g >= 20 || f > 34) {
+    const g = adjGust !== null ? adjGust : 0;
+    if (showGlobalWindAllTabs && g >= 20) {
       strip.style.display = "block";
       strip.className = `wind-banner ${info.cls}`;
-      strip.innerHTML = `<strong>💨 LIVE WIND ALERT (${g ? Math.round(g) + " mph gust" : ""}${g && f ? " / " : ""}${f ? Math.round(f) + " mph 12h max" : ""}):</strong> ${info.msg}${forecastWarn}`;
+      strip.innerHTML = `<strong>💨 Wind Note (${Math.round(g)} mph est. gust):</strong> ${info.msg}`;
     } else {
       strip.style.display = "none";
     }
@@ -2448,15 +2497,30 @@ function renderWindBanner() {
           <td><strong>${escapeAttr(r.time || "—")}</strong></td>
           <td>${escapeAttr(r.condition || "—")}</td>
           <td>${r.temp !== undefined && r.temp !== null ? `${Math.round(r.temp)}°F` : "—"}</td>
-          <td>${r.windSpeed !== undefined && r.windSpeed !== null ? `${Math.round(r.windSpeed)} mph ${degToCompass(r.windDir)}` : "—"}</td>
-          <td><strong>${r.gust !== undefined && r.gust !== null ? `${Math.round(r.gust)} mph` : "—"}</strong></td>
-          <td>${r.forecast !== undefined && r.forecast !== null ? `${Math.round(r.forecast)} mph` : "—"}</td>
+          <td>${r.windSpeed !== undefined && r.windSpeed !== null ? `${Math.round(r.windSpeed * f)} mph ${degToCompass(r.windDir)}` : "—"}</td>
+          <td><strong>${r.gust !== undefined && r.gust !== null ? `${Math.round(r.gust * f)} mph` : "—"}</strong></td>
+          <td>${r.forecast !== undefined && r.forecast !== null ? `${Math.round(r.forecast * f)} mph` : "—"}</td>
           <td>${r.precip !== undefined && r.precip !== null ? `${Number(r.precip).toFixed(2)} in` : "—"}</td>
         </tr>
       `).join("");
     }
   }
 }
+
+document.getElementById("btn-toggle-global-wind").addEventListener("click", () => {
+  showGlobalWindAllTabs = !showGlobalWindAllTabs;
+  try { localStorage.setItem(GLOBAL_WIND_KEY, showGlobalWindAllTabs ? "1" : "0"); } catch (e) {}
+  updateGlobalWindToggleBtn();
+  renderWindBanner();
+  showToast(showGlobalWindAllTabs ? "Wind banner enabled on all tabs" : "Wind banner limited to Safety page");
+});
+
+document.getElementById("wx-exposure").addEventListener("change", (e) => {
+  wxExposureFactor = parseFloat(e.target.value) || 0.75;
+  try { localStorage.setItem(WX_EXPOSURE_KEY, String(wxExposureFactor)); } catch (err) {}
+  renderWindBanner();
+  showToast(`Wind exposure set to ${e.target.options[e.target.selectedIndex].text}`);
+});
 
 async function fetchLiveWeather(manual = false) {
   const meta = document.getElementById("wind-meta");
