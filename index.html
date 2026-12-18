@@ -574,6 +574,40 @@
     border: 1px solid rgba(34,197,94,0.35);
   }
 
+
+  .pdf-banner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, rgba(2,132,199,0.22) 0%, var(--surface) 100%);
+    border: 1px solid rgba(56,189,248,0.45);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 12px;
+  }
+  .pdf-banner a.btn.primary { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+  .svg-caption { font-size: 0.76rem; color: var(--muted); margin-top: 6px; text-align: center; }
+
+
+  /* Live Weather & Wind Log */
+  .wx-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .wx-metric {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+  }
+  .wx-metric .wx-lbl { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+  .wx-metric .wx-val { font-size: 1.05rem; font-weight: 800; margin-top: 2px; color: var(--text); }
+  .wx-metric .wx-sub { font-size: 0.72rem; color: var(--muted); margin-top: 1px; }
+
 </style>
 </head>
 <body>
@@ -610,8 +644,8 @@
 
 <nav class="tabs" role="tablist">
   <button class="tab-btn active" data-tab="schedule">⏱ Schedule</button>
-  <button class="tab-btn" data-tab="build">🏗 Build &amp; Ballast</button>
   <button class="tab-btn" data-tab="pull">📦 Pull / Pack List</button>
+  <button class="tab-btn" data-tab="build">🏗 Build &amp; Ballast</button>
   <button class="tab-btn" data-tab="plans">📐 Build Plans</button>
   <button class="tab-btn" data-tab="closeout">🌙 Closeout</button>
   <button class="tab-btn" data-tab="safety">⚠️ Safety &amp; Contacts</button>
@@ -800,6 +834,13 @@
 
   <!-- FULL BUILD PLANS TAB (17-SHEET PDF) -->
   <section id="tab-plans" class="tab-panel">
+    <div class="pdf-banner">
+      <div>
+        <strong style="font-size:0.95rem;">📄 Show Aloha 2026 — Full 17-Sheet Video Wall Plans (PDF)</strong>
+        <div style="font-size:0.78rem;color:#cbd5e1;margin-top:2px;">RIG-1 to 5 · PWR-1 to 3 · VID-1 to 4 · BAL-1 to 2 · PULL-1 to 3 (Google Drive)</div>
+      </div>
+      <a class="btn primary" href="https://drive.google.com/file/d/1qmZVORVXlGdx8yIZwN4MUwCh97oOlCeG/view?usp=drivesdk" target="_blank" rel="noopener">↗ Open Full PDF</a>
+    </div>
     <div class="plan-pills" id="plan-sub-nav">
       <button class="plan-pill active" data-sub="rigging">🏗 Rigging (RIG-1 to 5)</button>
       <button class="plan-pill" data-sub="power">⚡ Power Patch (PWR-1 to 3)</button>
@@ -897,8 +938,147 @@
         </div>
       </div>
 
+
       <div class="card">
-        <h2>RIG-5: Ratchet Straps (2 per block, 8 in all)</h2>
+        <h2>RIG-2 Diagram: Ground Stack Elevation &amp; Diagonals (Audience Side)</h2>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 820 330" width="100%" style="max-width:800px;display:block;margin:0 auto;" xmlns="http://www.w3.org/2000/svg">
+            <!-- Ground line -->
+            <line x1="50" y1="285" x2="760" y2="285" stroke="#334155" stroke-width="2.5"/>
+            <text x="44" y="289" text-anchor="end" font-size="9.5" fill="#475569">0 ft</text>
+
+            <!-- Stage Deck (5 ft high) -->
+            <rect x="80" y="220" width="620" height="65" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+            <text x="390" y="256" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">STAGE DECKS (4 × 4×8 ft, 5 ft high)</text>
+
+            <!-- Towers T1-T4 (16 ft 6 1/8 in = ~215 px above ground -> y=70) -->
+            <g fill="#1e293b" stroke="#0f172a" stroke-width="1.5">
+              <rect x="135" y="70" width="26" height="215" fill="#cbd5e1"/>
+              <rect x="300" y="70" width="26" height="215" fill="#cbd5e1"/>
+              <rect x="465" y="70" width="26" height="215" fill="#cbd5e1"/>
+              <rect x="630" y="70" width="26" height="215" fill="#cbd5e1"/>
+            </g>
+            <!-- Diagonal pipes A-D in all 3 bays -->
+            <g stroke="#0284c7" stroke-width="2.5">
+              <!-- Bay 1: A(260) to B(176), C(168) to D(85) -->
+              <line x1="161" y1="260" x2="300" y2="176"/>
+              <line x1="161" y1="85" x2="300" y2="168"/>
+              <!-- Bay 2 -->
+              <line x1="326" y1="260" x2="465" y2="176"/>
+              <line x1="326" y1="85" x2="465" y2="168"/>
+              <!-- Bay 3 -->
+              <line x1="491" y1="260" x2="630" y2="176"/>
+              <line x1="491" y1="85" x2="630" y2="168"/>
+            </g>
+            <!-- Lower & Upper Stringers (front) -->
+            <line x1="108" y1="172" x2="682" y2="172" stroke="#b91c1c" stroke-width="4"/>
+            <line x1="108" y1="88" x2="682" y2="88" stroke="#b91c1c" stroke-width="4"/>
+            <!-- Kicker header (13 ft 7 1/2 in) & tie header (6 ft 10 5/8 in) -->
+            <line x1="135" y1="108" x2="656" y2="108" stroke="#d97706" stroke-width="2.5" stroke-dasharray="6,3"/>
+            <line x1="135" y1="196" x2="656" y2="196" stroke="#d97706" stroke-width="2.5" stroke-dasharray="6,3"/>
+            <!-- LED Wall outline (panel bottom 5 ft 4 1/8 in = y=215, top 18 ft 5 5/8 in = y=45) -->
+            <rect x="115" y="45" width="560" height="170" fill="rgba(56,189,248,0.08)" stroke="#0ea5e9" stroke-width="1.5" stroke-dasharray="5,4"/>
+            <text x="395" y="37" text-anchor="middle" font-size="11" font-weight="700" fill="#0369a1">LED Wall: 26 ft 3 in (8.00 m) wide × 13 ft 1 1/2 in (4.00 m) high</text>
+
+            <!-- Tower Labels -->
+            <text x="148" y="302" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">T1</text>
+            <text x="313" y="302" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">T2</text>
+            <text x="478" y="302" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">T3</text>
+            <text x="643" y="302" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">T4</text>
+            <text x="148" y="317" text-anchor="middle" font-size="9" fill="#475569">SR</text>
+            <text x="643" y="317" text-anchor="middle" font-size="9" fill="#475569">SL</text>
+
+            <!-- Right-side height callouts -->
+            <g font-size="9.5" fill="#1e293b" font-weight="600">
+              <text x="692" y="48">18' 5 5/8" Wall top</text>
+              <text x="692" y="74">16' 6 1/8" Tower top</text>
+              <text x="692" y="91" fill="#b91c1c">15' 2 1/4" Upper stringer</text>
+              <text x="692" y="112" fill="#b45309">13' 7 1/2" Kicker header</text>
+              <text x="692" y="176" fill="#b91c1c">8' 7 1/2" Lower stringer</text>
+              <text x="692" y="200" fill="#b45309">6' 10 5/8" Tie header</text>
+              <text x="692" y="217" fill="#0369a1">5' 4 1/8" Panel bottom</text>
+              <text x="692" y="230">5' 0" Deck top</text>
+            </g>
+
+            <!-- Diagonal clamp labels -->
+            <g font-size="9" font-weight="700" fill="#0369a1">
+              <circle cx="161" cy="260" r="3.5" fill="#0284c7"/>
+              <text x="169" y="263">A 1'11 5/8"</text>
+              <circle cx="300" cy="176" r="3.5" fill="#0284c7"/>
+              <text x="242" y="182">B 8'4 3/8"</text>
+              <circle cx="300" cy="168" r="3.5" fill="#0284c7"/>
+              <text x="242" y="160">C 9'0 1/4"</text>
+              <circle cx="161" cy="85" r="3.5" fill="#0284c7"/>
+              <text x="169" y="83">D 15'5"</text>
+            </g>
+          </svg>
+        </div>
+        <div class="svg-caption">Planning diagram matching RIG-2. Red = stringers (front), Blue = diagonals (back), Orange = kicker/tie headers.</div>
+      </div>
+      <div class="card">
+        <h2>RIG-5: Tower Side View + Ratchet Straps (2 per block, 8 in all)</h2>
+        <div class="svg-wrap" style="margin-bottom:10px;">
+          <svg viewBox="0 0 760 285" width="100%" style="max-width:740px;display:block;margin:0 auto;" xmlns="http://www.w3.org/2000/svg">
+            <!-- Ground -->
+            <line x1="40" y1="245" x2="720" y2="245" stroke="#334155" stroke-width="2.5"/>
+            <text x="80" y="268" font-size="10" font-weight="700" fill="#475569">AUDIENCE SIDE</text>
+            <text x="640" y="268" text-anchor="end" font-size="10" font-weight="700" fill="#475569">BUILDING SIDE</text>
+
+            <!-- Stage deck -->
+            <rect x="65" y="190" width="110" height="55" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+            <text x="120" y="220" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">DECK 5'</text>
+
+            <!-- LED wall -->
+            <rect x="172" y="38" width="12" height="148" fill="#0ea5e9" stroke="#0369a1" stroke-width="1.5"/>
+            <text x="164" y="45" text-anchor="end" font-size="9.5" font-weight="700" fill="#0369a1">Wall top 18'5 5/8"</text>
+
+            <!-- Tower FD44 -->
+            <rect x="240" y="60" width="38" height="185" fill="#cbd5e1" stroke="#334155" stroke-width="1.8"/>
+            <text x="259" y="150" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a" transform="rotate(-90 259 150)">FD44 TOWER (3m + 2m)</text>
+            <text x="259" y="53" text-anchor="middle" font-size="9" font-weight="700" fill="#334155">16'6 1/8"</text>
+
+            <!-- Standoffs -->
+            <line x1="184" y1="74" x2="240" y2="74" stroke="#b91c1c" stroke-width="3"/>
+            <line x1="184" y1="150" x2="240" y2="150" stroke="#b91c1c" stroke-width="3"/>
+
+            <!-- Ground pipe -->
+            <line x1="220" y1="234" x2="640" y2="234" stroke="#475569" stroke-width="5"/>
+
+            <!-- 16 ft kicker -->
+            <line x1="278" y1="92" x2="625" y2="234" stroke="#d97706" stroke-width="4.5"/>
+            <text x="485" y="152" font-size="10" font-weight="700" fill="#b45309">16 ft kicker</text>
+
+            <!-- 5 ft tie header (level) -->
+            <line x1="278" y1="168" x2="462" y2="168" stroke="#d97706" stroke-width="3.5"/>
+            <text x="368" y="162" text-anchor="middle" font-size="9" font-weight="700" fill="#b45309">5 ft tie (level)</text>
+
+            <!-- 4x4 crib + 3/8" gap -->
+            <rect x="405" y="218" width="120" height="9" fill="#92400e"/>
+            <rect x="415" y="227" width="12" height="18" fill="#78350f"/>
+            <rect x="503" y="227" width="12" height="18" fill="#78350f"/>
+            <text x="465" y="261" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b91c1c">3/8 in (10 mm) gap over pipes</text>
+
+            <!-- Concrete Block -->
+            <rect x="410" y="158" width="110" height="60" fill="#fed7aa" stroke="#9a3412" stroke-width="2"/>
+            <text x="465" y="185" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b">BALLAST</text>
+            <text x="465" y="198" text-anchor="middle" font-size="9" fill="#475569">4,000 or 1,000 lb</text>
+
+            <!-- Strap 1 (back face -> tower ground pipe clamp) -->
+            <path d="M 520 198 L 520 226 L 266 232" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="6,3"/>
+            <circle cx="266" cy="232" r="4" fill="#dc2626"/>
+            <text x="530" y="202" font-size="9" font-weight="700" fill="#dc2626">Strap 1 (back)</text>
+
+            <!-- Strap 2 (front face -> back line pipe) -->
+            <path d="M 410 198 L 410 222 L 620 232" fill="none" stroke="#2563eb" stroke-width="3" stroke-dasharray="6,3"/>
+            <circle cx="620" cy="232" r="4" fill="#2563eb"/>
+            <text x="330" y="218" font-size="9" font-weight="700" fill="#2563eb">Strap 2 (front)</text>
+
+            <!-- Dimension callouts -->
+            <text x="215" y="215" text-anchor="middle" font-size="8.5" fill="#881337" font-weight="700">2'1 3/8"</text>
+            <text x="445" y="278" text-anchor="middle" font-size="8.5" fill="#881337" font-weight="700">Tower to back line: 8'6 3/4" (2.61 m)</text>
+          </svg>
+        </div>
+
         <ul class="kv-list">
           <li><strong>Strap 1 (Back Face):</strong> Stops sliding to the audience. Round the back of the block; hook both ground pipes <em>between</em> the two tower clamps.</li>
           <li><strong>Strap 2 (Front Face):</strong> Stops sliding to the building. Round the front of the block; hook the back line pipe right beside each ground pipe.</li>
@@ -911,6 +1091,52 @@
 
     <!-- SUB: POWER -->
     <div class="plan-sub" id="sub-power">
+
+      <div class="card">
+        <h2>PWR-2 Diagram: Spider Box One-Line (3× 50 A Venue Feeds)</h2>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 800 185" width="100%" style="max-width:780px;display:block;margin:0 auto;" xmlns="http://www.w3.org/2000/svg">
+            <rect x="20" y="14" width="760" height="32" rx="6" fill="#0f172a"/>
+            <text x="400" y="34" text-anchor="middle" font-size="11" font-weight="700" fill="#f8fafc">VENUE POWER: 150 A total · 3× 50 A 125/250 V twist-lock feeds (+ 1 spare box)</text>
+
+            <!-- Connectors -->
+            <line x1="145" y1="46" x2="145" y2="70" stroke="#0284c7" stroke-width="3"/>
+            <line x1="400" y1="46" x2="400" y2="70" stroke="#d97706" stroke-width="3"/>
+            <line x1="655" y1="46" x2="655" y2="70" stroke="#7c3aed" stroke-width="3"/>
+
+            <!-- SB-A -->
+            <rect x="30" y="70" width="230" height="100" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+            <text x="145" y="90" text-anchor="middle" font-size="11" font-weight="800" fill="#0369a1">SB-A (50 A · 30/30 A)</text>
+            <g font-size="9" fill="#0f172a">
+              <text x="44" y="108">1: R1 cols 1–4</text><text x="150" y="108">4: R4 cols 1–4</text>
+              <text x="44" y="125">2: R2 cols 1–4</text><text x="150" y="125">5: R1 cols 5–8</text>
+              <text x="44" y="142">3: R3 cols 1–4</text><text x="150" y="142">6: R2 cols 5–8</text>
+              <text x="145" y="160" text-anchor="middle" font-size="8.5" fill="#475569">6 × 20 A Edison (10 A each)</text>
+            </g>
+
+            <!-- SB-B -->
+            <rect x="285" y="70" width="230" height="100" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="400" y="90" text-anchor="middle" font-size="11" font-weight="800" fill="#b45309">SB-B (50 A · 30/30 A)</text>
+            <g font-size="9" fill="#0f172a">
+              <text x="299" y="108">1: R3 cols 5–8</text><text x="405" y="108">4: R2 cols 9–12</text>
+              <text x="299" y="125">2: R4 cols 5–8</text><text x="405" y="125">5: R3 cols 9–12</text>
+              <text x="299" y="142">3: R1 cols 9–12</text><text x="405" y="142">6: R4 cols 9–12</text>
+              <text x="400" y="160" text-anchor="middle" font-size="8.5" fill="#475569">6 × 20 A Edison (10 A each)</text>
+            </g>
+
+            <!-- SB-C -->
+            <rect x="540" y="70" width="230" height="100" rx="8" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/>
+            <text x="655" y="90" text-anchor="middle" font-size="11" font-weight="800" fill="#6d28d9">SB-C (50 A · 30/15 A)</text>
+            <g font-size="9" fill="#0f172a">
+              <text x="554" y="108">1: R1 cols 13–16</text><text x="658" y="108">4: R4 cols 13–16</text>
+              <text x="554" y="125">2: R2 cols 13–16</text><text x="658" y="125">5: Video rack (5 A)</text>
+              <text x="554" y="142">3: R3 cols 13–16</text><text x="658" y="142">6: SPARE</text>
+              <text x="655" y="160" text-anchor="middle" font-size="8.5" fill="#475569">L1: 30 A · L2: 15 A</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
       <div class="card">
         <h2>PWR-1 / PWR-2: Spider Box Loads (150 A Venue Power)</h2>
         <div class="table-scroll">
@@ -1080,29 +1306,48 @@
   <!-- SAFETY & CONTACTS TAB -->
   <section id="tab-safety" class="tab-panel">
     <div class="wind-banner lvl-ok" id="wind-banner">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px;">
         <div>
-          <strong style="font-size:0.98rem;">💨 Live Wind / Anemometer Log</strong>
-          <div style="font-size:0.84rem;margin-top:2px;" id="wind-action-text">Normal conditions — monitor tower-top anemometer (not phone app).</div>
+          <strong style="font-size:0.98rem;">🌤 Live Weather &amp; Wind — Honolulu Hale</strong>
+          <div style="font-size:0.84rem;margin-top:2px;" id="wind-action-text">Fetching live weather data from Open-Meteo…</div>
         </div>
-        <span style="font-size:0.74rem;color:var(--muted);" id="wind-meta">Not logged yet</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:0.74rem;color:var(--muted);" id="wind-meta">Updating…</span>
+          <button class="btn" id="btn-refresh-wx" style="padding:4px 10px;font-size:0.76rem;">↻ Refresh</button>
+        </div>
       </div>
-      <div class="wind-form">
-        <div>
-          <label for="wind-owner">Wind Owner</label>
-          <input type="text" id="wind-owner" placeholder="Name / Initials" />
-        </div>
-        <div>
-          <label for="wind-gust">Current Gust (mph)</label>
-          <input type="number" id="wind-gust" min="0" max="120" step="1" placeholder="e.g. 14" />
-        </div>
-        <div>
-          <label for="wind-forecast">Overnight Forecast (mph)</label>
-          <input type="number" id="wind-forecast" min="0" max="120" step="1" placeholder="e.g. 22" />
-        </div>
-        <div>
-          <button class="btn primary" id="btn-save-wind" style="width:100%;">Save Wind Reading</button>
-        </div>
+      <div class="wx-metrics" id="wx-metrics">
+        <div class="wx-metric"><div class="wx-lbl">Condition</div><div class="wx-val" id="wx-cond">—</div></div>
+        <div class="wx-metric"><div class="wx-lbl">Temp</div><div class="wx-val" id="wx-temp">—</div><div class="wx-sub" id="wx-hum">Humidity: —</div></div>
+        <div class="wx-metric"><div class="wx-lbl">Wind</div><div class="wx-val" id="wx-wind">—</div><div class="wx-sub" id="wx-dir">Direction: —</div></div>
+        <div class="wx-metric"><div class="wx-lbl">Current Gust</div><div class="wx-val" id="wx-gust">—</div><div class="wx-sub">10 m model</div></div>
+        <div class="wx-metric"><div class="wx-lbl">Overnight Max</div><div class="wx-val" id="wx-fcst">—</div><div class="wx-sub">Next 12h gusts</div></div>
+        <div class="wx-metric"><div class="wx-lbl">Rain / Precip</div><div class="wx-val" id="wx-rain">—</div><div class="wx-sub" id="wx-pop">Chance: —</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📊 Live Weather Log (Honolulu Hale · Auto-recorded) <span class="cat-count" id="wx-log-count">0 readings</span></h2>
+      <div class="table-scroll">
+        <table class="compact-table">
+          <thead>
+            <tr>
+              <th>Time (HST)</th>
+              <th>Condition</th>
+              <th>Temp</th>
+              <th>Wind</th>
+              <th>Gust</th>
+              <th>Next 12h Max</th>
+              <th>Rain</th>
+            </tr>
+          </thead>
+          <tbody id="wx-log-tbody">
+            <tr><td colspan="7" style="color:var(--muted);text-align:center;padding:10px;">Waiting for first live reading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note-box" style="margin-top:8px;">
+        Source: Live forecast/current model data via <strong>Open-Meteo</strong> (21.3045° N, 157.8557° W — Honolulu Hale area). Updates automatically every 5 minutes.
       </div>
     </div>
 
@@ -1460,11 +1705,12 @@ function loadCache() {
         pwrChecks: p.pwrChecks || {},
         rowChecks: p.rowChecks || {},
         issues: p.issues || {},
-        closeouts: p.closeouts || {}
+        closeouts: p.closeouts || {},
+        weatherLog: p.weatherLog || {}
       };
     }
   } catch (e) {}
-  return { schedule: {}, checks: {}, notes: {}, stamps: {}, wind: {}, pwrChecks: {}, rowChecks: {}, issues: {}, closeouts: {} };
+  return { schedule: {}, checks: {}, notes: {}, stamps: {}, wind: {}, pwrChecks: {}, rowChecks: {}, issues: {}, closeouts: {}, weatherLog: {} };
 }
 
 function saveCache() {
@@ -1871,10 +2117,11 @@ onValue(stateRef, (snapshot) => {
       pwrChecks: live.pwrChecks || {},
       rowChecks: live.rowChecks || {},
       issues: live.issues || {},
-      closeouts: live.closeouts || {}
+      closeouts: live.closeouts || {},
+      weatherLog: live.weatherLog || {}
     };
   } else {
-    state = { schedule: {}, checks: {}, notes: {}, stamps: {}, wind: {}, pwrChecks: {}, rowChecks: {}, issues: {}, closeouts: {} };
+    state = { schedule: {}, checks: {}, notes: {}, stamps: {}, wind: {}, pwrChecks: {}, rowChecks: {}, issues: {}, closeouts: {}, weatherLog: {} };
   }
   saveCache();
   renderAll();
@@ -1955,7 +2202,7 @@ document.getElementById("btn-reset").addEventListener("click", () => {
     if (answer !== null) showToast("Reset cancelled (must type RESET)");
     return;
   }
-  overwriteFirebase({ schedule: {}, checks: {}, notes: {}, stamps: {}, wind: {}, pwrChecks: {}, rowChecks: {}, issues: {}, closeouts: {} });
+  overwriteFirebase({ schedule: {}, checks: {}, notes: {}, stamps: {}, wind: {}, weatherLog: {}, pwrChecks: {}, rowChecks: {}, issues: {}, closeouts: {} });
   showToast("All live progress cleared.");
 });
 
@@ -2094,30 +2341,76 @@ function renderVidRowChecks() {
   });
 }
 
-// ---- Live Wind / Anemometer Logger ----
+// ---- Live Weather & Wind Logger (Open-Meteo for Honolulu Hale) ----
+const HALE_LAT = 21.3045;
+const HALE_LON = -157.8557;
+const WX_URL = `https://api.open-meteo.com/v1/forecast?latitude=${HALE_LAT}&longitude=${HALE_LON}&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=wind_gusts_10m,precipitation_probability&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=Pacific%2FHonolulu&forecast_days=2`;
+
+let latestLiveWx = null;
+let lastWxFetchMs = 0;
+
+function wmoToText(code) {
+  const map = {
+    0: "Clear", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
+    45: "Fog", 48: "Rime fog",
+    51: "Light drizzle", 53: "Drizzle", 55: "Dense drizzle",
+    61: "Light rain", 63: "Rain", 65: "Heavy rain",
+    80: "Light showers", 81: "Showers", 82: "Heavy showers",
+    95: "Thunderstorm", 96: "T-storm w/ hail", 99: "Severe T-storm"
+  };
+  return map[code] || `Code ${code}`;
+}
+
+function degToCompass(deg) {
+  if (deg === null || deg === undefined || Number.isNaN(Number(deg))) return "—";
+  const dirs = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
+  return dirs[Math.round(Number(deg) / 22.5) % 16];
+}
+
 function windLevel(gust) {
-  if (gust === null || gust === undefined || gust === "" || Number.isNaN(Number(gust))) return { cls: "lvl-ok", msg: "Normal conditions — read tower-top anemometer (not phone app)." };
+  if (gust === null || gust === undefined || gust === "" || Number.isNaN(Number(gust))) {
+    return { cls: "lvl-ok", msg: "Waiting for live Honolulu Hale wind data…" };
+  }
   const g = Number(gust);
   if (g >= 34) return { cls: "lvl-34", msg: "STOP THE SHOW (>34 mph): Clear 23 ft (7 m) front & back. Do not strip panels in it." };
-  if (g >= 30) return { cls: "lvl-30", msg: "30+ mph: Get ready to stop. Dedicated person watches wall & anemometer." };
+  if (g >= 30) return { cls: "lvl-30", msg: "30+ mph: Get ready to stop. Watch the wall and live gusts closely." };
   if (g >= 25) return { cls: "lvl-25", msg: "25+ mph: Nobody on towers or ladders. No block setting. Check straps, gaps & clamps." };
   if (g >= 20) return { cls: "lvl-20", msg: "20+ mph: Stop hanging panels." };
   return { cls: "lvl-ok", msg: `${g} mph gust — within normal operating range.` };
 }
 
 function renderWindBanner() {
-  const w = state.wind || {};
   const banner = document.getElementById("wind-banner");
   const actionText = document.getElementById("wind-action-text");
   const meta = document.getElementById("wind-meta");
   const strip = document.getElementById("global-wind-strip");
+  const tbody = document.getElementById("wx-log-tbody");
+  const countEl = document.getElementById("wx-log-count");
   if (!banner) return;
 
-  const activeEl = document.activeElement;
-  if (!activeEl || !["wind-owner", "wind-gust", "wind-forecast"].includes(activeEl.id)) {
-    document.getElementById("wind-owner").value = w.owner || "";
-    document.getElementById("wind-gust").value = w.gust !== undefined && w.gust !== null ? w.gust : "";
-    document.getElementById("wind-forecast").value = w.forecast !== undefined && w.forecast !== null ? w.forecast : "";
+  const w = latestLiveWx || state.wind || {};
+  const hasData = w.gust !== undefined && w.gust !== null;
+
+  const condEl = document.getElementById("wx-cond");
+  const tempEl = document.getElementById("wx-temp");
+  const humEl = document.getElementById("wx-hum");
+  const windEl = document.getElementById("wx-wind");
+  const dirEl = document.getElementById("wx-dir");
+  const gustEl = document.getElementById("wx-gust");
+  const fcstEl = document.getElementById("wx-fcst");
+  const rainEl = document.getElementById("wx-rain");
+  const popEl = document.getElementById("wx-pop");
+
+  if (hasData) {
+    if (condEl) condEl.textContent = w.condition || "—";
+    if (tempEl) tempEl.textContent = w.temp !== undefined && w.temp !== null ? `${Math.round(w.temp)}°F` : "—";
+    if (humEl) humEl.textContent = w.humidity !== undefined && w.humidity !== null ? `Humidity: ${Math.round(w.humidity)}%` : "Humidity: —";
+    if (windEl) windEl.textContent = w.windSpeed !== undefined && w.windSpeed !== null ? `${Math.round(w.windSpeed)} mph` : "—";
+    if (dirEl) dirEl.textContent = `Dir: ${w.windDir !== undefined && w.windDir !== null ? `${degToCompass(w.windDir)} (${Math.round(w.windDir)}°)` : "—"}`;
+    if (gustEl) gustEl.textContent = `${Math.round(w.gust)} mph`;
+    if (fcstEl) fcstEl.textContent = w.forecast !== undefined && w.forecast !== null ? `${Math.round(w.forecast)} mph` : "—";
+    if (rainEl) rainEl.textContent = w.precip !== undefined && w.precip !== null ? `${Number(w.precip).toFixed(2)} in` : "0.00 in";
+    if (popEl) popEl.textContent = w.pop !== undefined && w.pop !== null ? `Chance: ${Math.round(w.pop)}%` : "Chance: —";
   }
 
   const info = windLevel(w.gust);
@@ -2125,11 +2418,11 @@ function renderWindBanner() {
   let forecastWarn = "";
   if (w.forecast !== undefined && w.forecast !== null && w.forecast !== "") {
     const f = Number(w.forecast);
-    if (f > 40) forecastWarn = " · Forecast >40 mph: ALL panels down before arrival.";
-    else if (f > 34) forecastWarn = " · Forecast >34 mph: strip top 2 rows early.";
+    if (f > 40) forecastWarn = " · Next 12h forecast >40 mph: ALL panels down before arrival.";
+    else if (f > 34) forecastWarn = " · Next 12h forecast >34 mph: strip top 2 rows early.";
   }
   actionText.textContent = info.msg + forecastWarn;
-  meta.textContent = w.updatedAt ? `Updated ${w.updatedAt}` + (w.owner ? ` · Owner: ${w.owner}` : "") : "Not logged yet";
+  meta.textContent = w.updatedAt ? `Live · ${w.updatedAt}` : "Updating…";
 
   if (strip) {
     const g = w.gust !== undefined && w.gust !== null && w.gust !== "" ? Number(w.gust) : 0;
@@ -2137,28 +2430,106 @@ function renderWindBanner() {
     if (g >= 20 || f > 34) {
       strip.style.display = "block";
       strip.className = `wind-banner ${info.cls}`;
-      strip.innerHTML = `<strong>💨 WIND ALERT (${g ? g + " mph gust" : ""}${g && f ? " / " : ""}${f ? f + " mph fcst" : ""}):</strong> ${info.msg}${forecastWarn}`;
+      strip.innerHTML = `<strong>💨 LIVE WIND ALERT (${g ? Math.round(g) + " mph gust" : ""}${g && f ? " / " : ""}${f ? Math.round(f) + " mph 12h max" : ""}):</strong> ${info.msg}${forecastWarn}`;
     } else {
       strip.style.display = "none";
     }
   }
+
+  // Render rolling Live Weather Log from Firebase (newest first, up to 24 entries)
+  if (tbody) {
+    const entries = Object.entries(state.weatherLog || {}).sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0)).slice(0, 24);
+    if (countEl) countEl.textContent = `${entries.length} reading${entries.length === 1 ? "" : "s"}`;
+    if (!entries.length) {
+      tbody.innerHTML = `<tr><td colspan="7" style="color:var(--muted);text-align:center;padding:10px;">Waiting for first live reading…</td></tr>`;
+    } else {
+      tbody.innerHTML = entries.map(([, r]) => `
+        <tr>
+          <td><strong>${escapeAttr(r.time || "—")}</strong></td>
+          <td>${escapeAttr(r.condition || "—")}</td>
+          <td>${r.temp !== undefined && r.temp !== null ? `${Math.round(r.temp)}°F` : "—"}</td>
+          <td>${r.windSpeed !== undefined && r.windSpeed !== null ? `${Math.round(r.windSpeed)} mph ${degToCompass(r.windDir)}` : "—"}</td>
+          <td><strong>${r.gust !== undefined && r.gust !== null ? `${Math.round(r.gust)} mph` : "—"}</strong></td>
+          <td>${r.forecast !== undefined && r.forecast !== null ? `${Math.round(r.forecast)} mph` : "—"}</td>
+          <td>${r.precip !== undefined && r.precip !== null ? `${Number(r.precip).toFixed(2)} in` : "—"}</td>
+        </tr>
+      `).join("");
+    }
+  }
 }
 
-document.getElementById("btn-save-wind").addEventListener("click", () => {
-  const owner = document.getElementById("wind-owner").value.trim() || getInitials() || "Crew";
-  const gustRaw = document.getElementById("wind-gust").value.trim();
-  const fcstRaw = document.getElementById("wind-forecast").value.trim();
-  const windData = {
-    owner,
-    gust: gustRaw === "" ? null : Number(gustRaw),
-    forecast: fcstRaw === "" ? null : Number(fcstRaw),
-    updatedAt: nowStamp()
-  };
-  state.wind = windData;
-  patchFirebase({ wind: windData });
-  renderWindBanner();
-  showToast("Wind reading synced to crew");
-});
+async function fetchLiveWeather(manual = false) {
+  const meta = document.getElementById("wind-meta");
+  if (manual && meta) meta.textContent = "Refreshing…";
+  try {
+    const resp = await fetch(WX_URL, { cache: "no-store" });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+    const cur = data.current || {};
+    const hourly = data.hourly || {};
+    const times = hourly.time || [];
+    const gusts = hourly.wind_gusts_10m || [];
+    const pops = hourly.precipitation_probability || [];
+
+    // Find current hour index in HST
+    const curHourPrefix = (cur.time || "").slice(0, 13);
+    let idx = times.findIndex(t => t.slice(0, 13) === curHourPrefix);
+    if (idx < 0) idx = 0;
+
+    // Max gust & max precip chance in the next 12 hours
+    let maxGust12 = cur.wind_gusts_10m ?? 0;
+    let maxPop12 = 0;
+    for (let i = idx; i < Math.min(idx + 12, times.length); i++) {
+      if (gusts[i] !== undefined && gusts[i] !== null && gusts[i] > maxGust12) maxGust12 = gusts[i];
+      if (pops[i] !== undefined && pops[i] !== null && pops[i] > maxPop12) maxPop12 = pops[i];
+    }
+
+    const timeStr = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    const reading = {
+      condition: wmoToText(cur.weather_code),
+      temp: cur.temperature_2m,
+      humidity: cur.relative_humidity_2m,
+      windSpeed: cur.wind_speed_10m,
+      windDir: cur.wind_direction_10m,
+      gust: cur.wind_gusts_10m,
+      forecast: maxGust12,
+      precip: cur.precipitation,
+      pop: maxPop12,
+      time: timeStr,
+      updatedAt: timeStr,
+      ts: Date.now(),
+      owner: "Open-Meteo (Live)"
+    };
+
+    latestLiveWx = reading;
+    state.wind = reading;
+
+    // Save to Firebase wind + rolling weatherLog (throttle automatic log entries to >= 5 min unless manual)
+    const now = Date.now();
+    const shouldLog = manual || (now - lastWxFetchMs >= 4.5 * 60 * 1000);
+    if (shouldLog) {
+      lastWxFetchMs = now;
+      const logId = `wx_${now}`;
+      if (!state.weatherLog) state.weatherLog = {};
+      state.weatherLog[logId] = reading;
+      patchFirebase({
+        wind: reading,
+        [`weatherLog/${logId}`]: reading
+      });
+    } else {
+      renderWindBanner();
+    }
+    if (manual) showToast("Live Honolulu Hale weather updated");
+  } catch (err) {
+    console.error("Weather fetch failed:", err);
+    if (meta) meta.textContent = "Weather unavailable (offline)";
+    if (manual) showToast("Could not fetch live weather");
+  }
+}
+
+document.getElementById("btn-refresh-wx").addEventListener("click", () => fetchLiveWeather(true));
+setInterval(() => fetchLiveWeather(false), 5 * 60 * 1000);
+setTimeout(() => fetchLiveWeather(true), 800);
 
 // ---- Field Notes & Issues Log ----
 function renderIssues() {
