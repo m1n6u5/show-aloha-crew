@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Show Aloha — Live Crew Tracker (Fri Dec 18, 2026)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #273549;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-dark: #0284c7;
+    --green: #22c55e;
+    --green-bg: rgba(34, 197, 94, 0.14);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.14);
+    --red: #ef4444;
+    --red-bg: rgba(239, 68, 68, 0.14);
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    padding-bottom: 64px;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  header {
+    background: linear-gradient(135deg, #0c4a6e 0%, #1e293b 70%);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 16px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .header-inner { max-width: 980px; margin: 0 auto; }
+  .title-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+  h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+  .badge-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--amber-bg);
+    color: var(--amber);
+    border: 1px solid rgba(245,158,11,0.35);
+  }
+  .badge.live {
+    background: var(--green-bg);
+    color: var(--green);
+    border-color: rgba(34,197,94,0.35);
+  }
+  .badge.offline {
+    background: var(--red-bg);
+    color: #fca5a5;
+    border-color: rgba(239,68,68,0.35);
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    display: inline-block;
+  }
+  .meta { font-size: 0.85rem; color: #cbd5e1; margin-top: 4px; }
+  .progress-wrap {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .stat-pill {
+    background: rgba(15,23,42,0.55);
+    border: 1px solid rgba(148,163,184,0.2);
+    border-radius: 10px;
+    padding: 7px 10px;
+  }
+  .stat-label { font-size: 0.72rem; color: var(--muted); display: flex; justify-content: space-between; }
+  .bar { height: 6px; background: #0f172a; border-radius: 999px; margin-top: 5px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--green); border-radius: 999px; transition: width 0.25s ease; }
+  .bar.blue > div { background: var(--accent); }
+
+  nav.tabs {
+    max-width: 980px;
+    margin: 14px auto 0;
+    padding: 0 16px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  nav.tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+  .tab-btn.active {
+    background: var(--accent-dark);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  main { max-width: 980px; margin: 16px auto 0; padding: 0 16px; }
+  section.tab-panel { display: none; }
+  section.tab-panel.active { display: block; }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+    align-items: center;
+  }
+  input[type="text"], textarea {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 8px 11px;
+    font-size: 0.9rem;
+    outline: none;
+  }
+  input[type="text"]:focus, textarea:focus { border-color: var(--accent); }
+  .btn {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent-dark); border-color: var(--accent); color: #fff; }
+  .btn.danger { background: var(--red-bg); border-color: rgba(239,68,68,0.4); color: #fca5a5; }
+  .chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip.active { background: rgba(56,189,248,0.16); color: var(--accent); border-color: var(--accent); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .card h2 { font-size: 1rem; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+  .card h3 { font-size: 0.92rem; color: var(--accent); margin: 12px 0 6px; }
+
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 112px 1fr auto;
+    gap: 12px;
+    align-items: start;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .timeline-item.done { border-left-color: var(--green); opacity: 0.78; }
+  .timeline-item.in-progress { border-left-color: var(--amber); }
+  .time-col { font-weight: 800; color: var(--accent); font-size: 0.9rem; }
+  .timeline-item.done .time-col { color: var(--green); }
+  .timeline-item.in-progress .time-col { color: var(--amber); }
+  .stamp { font-size: 0.72rem; color: var(--muted); margin-top: 3px; display: block; }
+  .status-select {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .note-input { width: 100%; margin-top: 8px; font-size: 0.8rem; padding: 6px 9px; background: var(--bg); }
+
+  .check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  .check-row:hover { background: rgba(255,255,255,0.03); }
+  .check-row.checked { background: var(--green-bg); border-color: rgba(34,197,94,0.22); }
+  .check-row.checked .item-text { text-decoration: line-through; color: var(--muted); }
+  .check-row input[type="checkbox"] {
+    width: 19px;
+    height: 19px;
+    margin-top: 1px;
+    accent-color: var(--green);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .qty-badge {
+    min-width: 56px;
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: var(--surface-2);
+    color: #e2e8f0;
+    padding: 2px 7px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+  }
+  .item-sub { font-size: 0.78rem; color: var(--muted); display: block; margin-top: 2px; }
+  .cat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.88rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .cat-count { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; font-size: 0.76rem; text-transform: uppercase; }
+
+  .wind-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .wind-card { border-radius: 10px; padding: 12px; border: 1px solid var(--border); }
+  .wind-20 { background: var(--amber-bg); border-color: rgba(245,158,11,0.45); }
+  .wind-25 { background: rgba(249,115,22,0.16); border-color: rgba(249,115,22,0.45); }
+  .wind-34 { background: var(--red-bg); border-color: rgba(239,68,68,0.45); }
+  .wind-mph { font-size: 1.05rem; font-weight: 800; }
+  .safety-list { padding-left: 18px; }
+  .safety-list li { margin-bottom: 7px; font-size: 0.9rem; }
+
+  .contact-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .contact-row:last-child { border-bottom: none; }
+
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0f172a;
+    border: 1px solid var(--green);
+    color: var(--text);
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; }
+
+  .svg-wrap { background: #f8fafc; border-radius: 10px; padding: 10px; overflow-x: auto; margin-top: 8px; }
+
+  @media (max-width: 640px) {
+    .timeline-item { grid-template-columns: 1fr; gap: 6px; }
+    .status-select { justify-self: start; }
+  }
+  @media print {
+    header { position: static; }
+    .tabs, .toolbar, .toast { display: none !important; }
+    section.tab-panel { display: block !important; }
+    body { background: #fff; color: #111; }
+    .card, .timeline-item { background: #fff; border-color: #cbd5e1; color: #111; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="title-row">
+      <h1>Show Aloha — Crew Tracker</h1>
+      <div class="badge-group">
+        <span class="badge" id="sync-badge"><span class="dot"></span> Connecting…</span>
+        <span class="badge">City &amp; State job · Please behave on site</span>
+      </div>
+    </div>
+    <div class="meta">
+      <strong>Fri Dec 18, 2026</strong> &nbsp;|&nbsp; Crew call: <strong>9:00 AM @ Echoa Ridge</strong> &nbsp;|&nbsp; First movie: <strong>5:30 PM @ Honolulu Hale</strong> &nbsp;|&nbsp; Version 2026-12-17
+    </div>
+    <div class="progress-wrap">
+      <div class="stat-pill">
+        <div class="stat-label"><span>Schedule</span><span id="stat-sched">0/0</span></div>
+        <div class="bar blue"><div id="bar-sched" style="width:0%"></div></div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-label"><span>Build Milestones</span><span id="stat-build">0/0</span></div>
+        <div class="bar"><div id="bar-build" style="width:0%"></div></div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-label"><span>Pull / Pack List</span><span id="stat-pull">0/0</span></div>
+        <div class="bar"><div id="bar-pull" style="width:0%"></div></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab-btn active" data-tab="schedule">⏱ Schedule</button>
+  <button class="tab-btn" data-tab="build">🏗 Build &amp; Ballast</button>
+  <button class="tab-btn" data-tab="pull">📦 Pull / Pack List</button>
+  <button class="tab-btn" data-tab="safety">⚠️ Safety &amp; Contacts</button>
+</nav>
+
+<main>
+  <div class="toolbar">
+    <button class="btn primary" id="btn-copy-summary">📋 Copy Progress Summary</button>
+    <button class="btn" id="btn-export">⬇️ Export State (.json)</button>
+    <label class="btn" style="cursor:pointer;">
+      ⬆️ Import State (.json)
+      <input type="file" id="import-file" accept=".json,application/json" style="display:none" />
+    </label>
+    <button class="btn" onclick="window.print()">🖨 Print</button>
+    <button class="btn danger" id="btn-reset">↺ Reset All</button>
+  </div>
+
+  <!-- SCHEDULE TAB -->
+  <section id="tab-schedule" class="tab-panel active">
+    <div id="schedule-list"></div>
+  </section>
+
+  <!-- BUILD & BALLAST TAB -->
+  <section id="tab-build" class="tab-panel">
+    <div class="card">
+      <h2>Build Order Milestones <span class="cat-count" id="build-order-count"></span></h2>
+      <div id="build-order-list"></div>
+    </div>
+
+    <div class="card">
+      <h2>Ballast: Crib, Blocks &amp; Straps (Page 3) <span class="cat-count" id="ballast-check-count"></span></h2>
+      <p style="font-size:0.83rem;color:var(--muted);margin-bottom:8px;">
+        One crib per block, T1 to T4 | Same crib for 4,000 lb and 1,000 lb (both 3×3 ft) | Crib center 4 ft 7 in (1.40 m) behind tower center | Planning layout, not engineering.
+      </p>
+      <div id="ballast-check-list"></div>
+      <div style="margin-top:10px;padding:10px;background:var(--bg);border-radius:8px;font-size:0.82rem;color:#cbd5e1;">
+        <strong>Crib materials per crib:</strong> 9 posts cut to H (<em>H = pad top to top of ground pipe + 3/8 in / 10 mm</em>, e.g. pipe top 5 in → H = 5 3/8 in), 3 runners 4×4×36 in, 2 cleats 2×4×36 in, ~30 screws (3 in). One 12 ft 4×4 = 3 runners + 6 posts.<br/>
+        <strong>Straps (2 per block, all 8 on before panels):</strong> Strap 1 (back face) hooks on both ground pipes <em>between</em> the two tower clamps. Strap 2 (front face) hooks on the back line pipe right beside each ground pipe. Corner protection on every corner; ratchet at the side, snug not cranked. Never to an eye on top of the block, round a kicker, or in place of a clamp.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Stage &amp; Tower Layout Diagram (Top View)</h2>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 820 300" width="100%" style="max-width:800px;display:block;margin:0 auto;" xmlns="http://www.w3.org/2000/svg">
+          <rect x="75" y="45" width="670" height="110" fill="#dcfce7" stroke="#86efac" stroke-dasharray="5,4"/>
+          <text x="720" y="95" text-anchor="end" font-size="11" font-weight="700" fill="#15803d">FORKLIFT</text>
+          <text x="720" y="109" text-anchor="end" font-size="10" fill="#166534">straight lines only · 8 ft lane</text>
+          <line x1="718" y1="118" x2="660" y2="118" stroke="#15803d" stroke-width="3"/>
+          <polygon points="660,113 648,118 660,123" fill="#15803d"/>
+
+          <line x1="145" y1="22" x2="615" y2="22" stroke="#881337" stroke-width="1.5"/>
+          <line x1="145" y1="16" x2="145" y2="28" stroke="#881337" stroke-width="1.5"/>
+          <line x1="615" y1="16" x2="615" y2="28" stroke="#881337" stroke-width="1.5"/>
+          <text x="380" y="15" text-anchor="middle" font-size="11" font-weight="700" fill="#881337">T1 to T4: 24 ft 7 1/4 in (7.50 m)</text>
+
+          <text x="223" y="37" text-anchor="middle" font-size="9.5" fill="#881337">8 ft 2 3/8 in</text>
+          <text x="380" y="37" text-anchor="middle" font-size="9.5" fill="#881337">8 ft 2 3/8 in</text>
+          <text x="537" y="37" text-anchor="middle" font-size="9.5" fill="#881337">8 ft 2 3/8 in</text>
+
+          <line x1="120" y1="54" x2="640" y2="54" stroke="#475569" stroke-width="3"/>
+          <text x="64" y="96" text-anchor="end" font-size="10" font-weight="700" fill="#881337">8 ft 6 3/4 in</text>
+          <text x="64" y="109" text-anchor="end" font-size="9.5" fill="#881337">(2.61 m)</text>
+          <text x="64" y="121" text-anchor="end" font-size="9" fill="#475569">to back line</text>
+
+          <!-- T1 -->
+          <line x1="130" y1="45" x2="130" y2="215" stroke="#64748b" stroke-width="2.5"/>
+          <line x1="160" y1="45" x2="160" y2="215" stroke="#64748b" stroke-width="2.5"/>
+          <rect x="115" y="92" width="60" height="50" fill="#fed7aa" stroke="#9a3412" stroke-width="1.5"/>
+          <text x="145" y="114" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b">1,000 lb</text>
+          <text x="145" y="127" text-anchor="middle" font-size="9" fill="#475569">set 1st</text>
+          <rect x="129" y="185" width="32" height="26" fill="#0f172a"/>
+          <text x="145" y="202" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">T1</text>
+
+          <!-- T2 -->
+          <line x1="287" y1="45" x2="287" y2="215" stroke="#64748b" stroke-width="2.5"/>
+          <line x1="317" y1="45" x2="317" y2="215" stroke="#64748b" stroke-width="2.5"/>
+          <rect x="272" y="92" width="60" height="50" fill="#fdba74" stroke="#9a3412" stroke-width="1.5"/>
+          <text x="302" y="114" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b">4,000 lb</text>
+          <text x="302" y="127" text-anchor="middle" font-size="9" fill="#475569">set 2nd</text>
+          <rect x="286" y="185" width="32" height="26" fill="#0f172a"/>
+          <text x="302" y="202" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">T2</text>
+
+          <!-- T3 -->
+          <line x1="443" y1="45" x2="443" y2="215" stroke="#64748b" stroke-width="2.5"/>
+          <line x1="473" y1="45" x2="473" y2="215" stroke="#64748b" stroke-width="2.5"/>
+          <rect x="428" y="92" width="60" height="50" fill="#fdba74" stroke="#9a3412" stroke-width="1.5"/>
+          <text x="458" y="114" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b">4,000 lb</text>
+          <text x="458" y="127" text-anchor="middle" font-size="9" fill="#475569">set 3rd</text>
+          <rect x="442" y="185" width="32" height="26" fill="#0f172a"/>
+          <text x="458" y="202" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">T3</text>
+
+          <!-- T4 -->
+          <line x1="600" y1="45" x2="600" y2="215" stroke="#64748b" stroke-width="2.5"/>
+          <line x1="630" y1="45" x2="630" y2="215" stroke="#64748b" stroke-width="2.5"/>
+          <rect x="585" y="92" width="60" height="50" fill="#fed7aa" stroke="#9a3412" stroke-width="1.5"/>
+          <text x="615" y="114" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b">1,000 lb</text>
+          <text x="615" y="127" text-anchor="middle" font-size="9" fill="#475569">set 4th</text>
+          <rect x="599" y="185" width="32" height="26" fill="#0f172a"/>
+          <text x="615" y="202" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">T4</text>
+
+          <line x1="100" y1="198" x2="660" y2="198" stroke="#be123c" stroke-width="1" stroke-dasharray="4,3"/>
+          <text x="380" y="120" text-anchor="middle" font-size="9.5" font-weight="700" fill="#881337">4 ft 7 in (1.40 m)</text>
+          <text x="380" y="132" text-anchor="middle" font-size="9" fill="#881337">to block center</text>
+
+          <rect x="115" y="228" width="530" height="8" fill="#0f172a"/>
+          <text x="120" y="250" font-size="10" font-weight="700" fill="#1e293b">LED wall, 26 ft 3 in</text>
+
+          <rect x="75" y="236" width="610" height="46" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="227" y1="236" x2="227" y2="282" stroke="#94a3b8"/>
+          <line x1="380" y1="236" x2="380" y2="282" stroke="#94a3b8"/>
+          <line x1="532" y1="236" x2="532" y2="282" stroke="#94a3b8"/>
+          <text x="380" y="264" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">STAGE DECKS: four 4 × 8 ft, 5 ft high</text>
+          <text x="695" y="218" font-size="9.5" font-weight="700" fill="#881337">1 ft 9 3/8 in</text>
+          <text x="695" y="229" font-size="9" fill="#881337">to deck</text>
+
+          <text x="36" y="262" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">STAGE</text>
+          <text x="36" y="274" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">RIGHT</text>
+          <text x="735" y="262" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">STAGE</text>
+          <text x="735" y="274" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">LEFT</text>
+          <text x="380" y="295" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">AUDIENCE</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Layout Measurements</h2>
+        <table>
+          <tr><td>Tower to tower (center to center)</td><td><strong>8 ft 2 3/8 in</strong></td></tr>
+          <tr><td>T1 to T4</td><td><strong>24 ft 7 1/4 in (7.50 m)</strong></td></tr>
+          <tr><td>Square check (T1 to outer back line behind T4, and T4 to T1)</td><td><strong>26 ft 0 5/8 in (7.94 m)</strong></td></tr>
+          <tr><td>Tower center to block center</td><td><strong>4 ft 7 in (1.40 m)</strong></td></tr>
+          <tr><td>Ground pipes at tower (center to center)</td><td><strong>18 1/2 in</strong></td></tr>
+          <tr><td>Tower center to back of LED wall</td><td><strong>2 ft 1 3/8 in</strong></td></tr>
+          <tr><td>Clear space behind tower centers</td><td><strong>9 ft (2.75 m)</strong></td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Heights Off the Ground &amp; Cabling</h2>
+        <table>
+          <tr><td>Deck top / bottom of cabinets</td><td><strong>5 ft / 5 ft 4 1/8 in</strong></td></tr>
+          <tr><td>Lower header (kicker tie)</td><td><strong>6 ft 11 in</strong></td></tr>
+          <tr><td>Lower stringer</td><td><strong>8 ft 7 1/2 in</strong></td></tr>
+          <tr><td>Upper header (kicker top)</td><td><strong>13 ft 7 in</strong></td></tr>
+          <tr><td>Upper stringer</td><td><strong>15 ft 2 1/4 in</strong></td></tr>
+          <tr><td>Tower top / wall top</td><td><strong>16 ft 6 in / 18 ft 5 5/8 in</strong></td></tr>
+        </table>
+        <h3>Wall Cabling: By Row (Panel map: VID-4)</h3>
+        <p style="font-size:0.83rem;color:#cbd5e1;">
+          <strong>Power:</strong> 16 circuits, 4 cabinets each on one row (cols 1–4, 5–8, 9–12, 13–16). One 25 ft stinger in, 3 links across. <strong>Never join two circuits.</strong><br/>
+          <strong>Data:</strong> 4 runs, one per row. In at column 16 (stage left), 15 links to column 1. Link, feed, and test each row before the next.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PULL / PACK LIST TAB -->
+  <section id="tab-pull" class="tab-panel">
+    <div class="toolbar">
+      <input type="text" id="pull-search" placeholder="Search items (e.g. stinger, FD44, sand, Cobra)..." style="flex:1;min-width:220px;" />
+      <label class="chip" style="display:flex;align-items:center;gap:6px;">
+        <input type="checkbox" id="hide-checked" style="accent-color:var(--green);" /> Hide checked
+      </label>
+    </div>
+    <div class="toolbar" id="cat-filters"></div>
+    <div id="pull-list-container"></div>
+  </section>
+
+  <!-- SAFETY & CONTACTS TAB -->
+  <section id="tab-safety" class="tab-panel">
+    <div class="card">
+      <h2>Wind Gust Thresholds</h2>
+      <div class="wind-grid">
+        <div class="wind-card wind-20">
+          <div class="wind-mph">Over 20 mph</div>
+          <div style="font-size:0.86rem;margin-top:4px;">No hanging cabinets.</div>
+        </div>
+        <div class="wind-card wind-25">
+          <div class="wind-mph">Over 25 mph</div>
+          <div style="font-size:0.86rem;margin-top:4px;">No block moves, no standing towers, no ladders.</div>
+        </div>
+        <div class="wind-card wind-34">
+          <div class="wind-mph">Over 34 mph (wall up)</div>
+          <div style="font-size:0.86rem;margin-top:4px;">Clear 23 ft (7 m) front and back.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Site Safety Rules</h2>
+        <ul class="safety-list">
+          <li><strong>Climbing truss:</strong> harness, fall arrest, and helmet.</li>
+          <li><strong>Forklift:</strong> straight lines only on the lawn.</li>
+          <li><strong>Moving a block:</strong> everyone off the rig, one spotter, nobody between block and tower.</li>
+          <li><strong>No cabinets</strong> until all blocks, straps, and sand are in.</li>
+          <li><strong>PPE:</strong> gloves, hi-vis, closed shoes. Cones around the kickers.</li>
+          <li><strong>End of day:</strong> cabinets locked and tarped, racks covered when you leave.</li>
+          <li><strong>Check gaps, straps &amp; clamps</strong> every show day and after wind or rain.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>On Site &amp; Contacts</h2>
+        <p style="font-size:0.86rem;margin-bottom:10px;color:#cbd5e1;">
+          <strong>Forklift:</strong> Confirmed (1 at Echoa + 1 at Honolulu Hale).<br/>
+          <strong>Power:</strong> 150 A, 4 spider boxes (SB-A, SB-B, SB-C — venue's).
+        </p>
+        <div class="contact-row">
+          <div>
+            <strong>Brandon</strong>
+            <div class="item-sub">Site lead · Ask him first</div>
+          </div>
+          <span style="font-size:0.8rem;color:var(--muted);">—</span>
+        </div>
+        <div class="contact-row">
+          <div>
+            <strong>Chassity Santiago</strong>
+            <div class="item-sub">City of Honolulu</div>
+          </div>
+          <a href="tel:8087663491" style="font-weight:700;">(808) 766-3491</a>
+        </div>
+        <div class="contact-row">
+          <div>
+            <strong>David Perez</strong>
+            <div class="item-sub">Mira Construction</div>
+          </div>
+          <a href="tel:8083065206" style="font-weight:700;">(808) 306-5206</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBpHW3ZefRt_MjDhKbo-FYzNPUX7ZVMokw",
+  authDomain: "ae-crew-sheet.firebaseapp.com",
+  databaseURL: "https://ae-crew-sheet-default-rtdb.firebaseio.com",
+  projectId: "ae-crew-sheet",
+  storageBucket: "ae-crew-sheet.firebasestorage.app",
+  messagingSenderId: "654656859897",
+  appId: "1:654656859897:web:1a144c09c80139d66efc28"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const DB_PATH = "show_aloha_2026_12_18";
+const stateRef = ref(db, DB_PATH);
+const connectedRef = ref(db, ".info/connected");
+const STORAGE_KEY = "show_aloha_crew_tracker_2026_12_18_cache";
+
+const SCHEDULE = [
+  { id: "sch-1", time: "9:00 AM", title: "Echoa Ridge — Load Out", detail: "Check the pull list (page 4) and pack the rest on the box truck. Forklift loads the flatbed: one 4,000 lb block + one 1,000 lb slab (T1, T2). Brandon and Lee bring the flatbed." },
+  { id: "sch-2", time: "10:00 AM", title: "Leave for Honolulu Hale", detail: "Trucks end up on Punchbowl St, Honolulu Hale side. Access road is directly behind the building. Parking: Brandon confirms in the morning." },
+  { id: "sch-3", time: "Arrive", title: "Unload & Mark Site", detail: "Mark spots, mats down. Blocks off the flatbed first, then unload the box truck. Video cabinets in one covered spot." },
+  { id: "sch-4", time: "After drop 1", title: "Flatbed Trip 2 (T3, T4)", detail: "Lee + Taylor: flatbed back to Echoa for the other 4,000 lb block + 1,000 lb slab (T3, T4)." },
+  { id: "sch-5", time: "After drop 2", title: "HB Audio Pickup", detail: "Lee + Taylor: to HB for the Dynacord Cobra (10 ft max up the HB ramp)." },
+  { id: "sch-6", time: "All day", title: "Build", detail: "Blocks, decks, towers, frame, wall row by row, power, data, audio." },
+  { id: "sch-7", time: "4:30 PM", title: "Line Check", detail: "Line check, full playback with sound." },
+  { id: "sch-8", time: "5:30 PM", title: "First Movie", detail: "Goal: first movie screening starts." }
+];
+
+const BUILD_ORDER = [
+  { id: "bo-1", text: "Mark spots, mats down" },
+  { id: "bo-2", text: "Ground pipes in place & clamped" },
+  { id: "bo-3", text: "Cribs and blocks T1 to T4 (far to near)" },
+  { id: "bo-4", text: "Decks, level and shim" },
+  { id: "bo-5", text: "Towers in pairs (never one alone)" },
+  { id: "bo-6", text: "Back line, cross pipes, diagonals, stringers, standoffs" },
+  { id: "bo-7", text: "Straps and sand (ALL 8 straps + sandbags/tube sand BEFORE any panels)" },
+  { id: "bo-8", text: "Wall, one row at a time (link, feed & test each row before next)" },
+  { id: "bo-9", text: "Power (16 circuits) & Data (4 runs, in at col 16 stage left) complete" }
+];
+
+const BALLAST_CHECKS = [
+  { id: "bl-1", text: "Ground pipes in place, clamped at the tower base" },
+  { id: "bl-2", text: "Pad (mat) down. Measure H (pad top to top of ground pipe + 3/8 in). Cut 9 posts to H" },
+  { id: "bl-3", text: "Posts on end, 3 rows of 3 (one between pipes, one outside each)" },
+  { id: "bl-4", text: "Cleat along each outer row on the pad (2 screws per post)" },
+  { id: "bl-5", text: "3 runners across the pipes, toe-screwed to the posts" },
+  { id: "bl-6", text: "Verify 3/8 in (10 mm) gap over both pipes under every runner" },
+  { id: "bl-7", text: "Set T1 — 1,000 lb slab + 4 sandbags + 2 tube sand (set 1st, far to near)" },
+  { id: "bl-8", text: "Set T2 — 4,000 lb block (set 2nd)" },
+  { id: "bl-9", text: "Set T3 — 4,000 lb block (set 3rd)" },
+  { id: "bl-10", text: "Set T4 — 1,000 lb slab + 4 sandbags + 2 tube sand (set 4th)" },
+  { id: "bl-11", text: "Re-check 3/8 in gap after lowering blocks (touching = stop, tell Brandon)" },
+  { id: "bl-12", text: "Strap 1 (back face) on all 4 blocks — hooks on ground pipes between tower clamps" },
+  { id: "bl-13", text: "Strap 2 (front face) on all 4 blocks — hooks on back line pipe beside ground pipe" },
+  { id: "bl-14", text: "Corner protection on every corner; ratchets snug on the side (not cranked)" }
+];
+
+const PULL_CATEGORIES = [
+  {
+    name: "Also Pack (Page 1)",
+    items: [
+      { id: "ap-1", qty: "2", text: "3 ft wood platforms" },
+      { id: "ap-2", qty: "2", text: "Sheets of ground mats" },
+      { id: "ap-3", qty: "1", text: "Cooler" },
+      { id: "ap-4", qty: "1", text: "Power tools Pelican", sub: "Right behind the box truck" },
+      { id: "ap-5", qty: "1", text: "Starlink in the green Pelican", sub: "Shelf in the grey can" }
+    ]
+  },
+  {
+    name: "Video",
+    items: [
+      { id: "v-1", qty: "68", text: "Artfox Flex Pro 1000 cabinets", sub: "64 + 4 spare. Already on truck 1" },
+      { id: "v-2", qty: "16", text: "Footer bars", sub: "1 per column. No header bars" },
+      { id: "v-3", qty: "56", text: "Cabinet power links 0.5 m", sub: "48 + 8. 3 per circuit" },
+      { id: "v-4", qty: "64", text: "Cabinet data links 0.5 m", sub: "60 + 4. 15 per row" },
+      { id: "v-5", qty: "9–12", text: "Long whips, power + data", sub: "Spares only" },
+      { id: "v-6", qty: "1+1", text: "Novastar VX1000 (main) + MCTRL4K (spare)" },
+      { id: "v-7", qty: "2+1", text: "Playback laptops + NovaLCT control laptop" },
+      { id: "v-8", qty: "2+2", text: "Spare receiving cards + PSUs" },
+      { id: "v-9", qty: "4", text: "Spare LED modules, plus 2 module tools" },
+      { id: "v-10", qty: "1", text: "Video rack 12U + shelf" }
+    ]
+  },
+  {
+    name: "Data and Signal",
+    items: [
+      { id: "d-1", qty: "6", text: "etherCON / Cat6 25 ft", sub: "1 per row (4 + 2 spare)" },
+      { id: "d-2", qty: "2", text: "etherCON / Cat6 50 ft", sub: "Spare" },
+      { id: "d-3", qty: "6", text: "Cat6 patch 3 ft" },
+      { id: "d-4", qty: "1", text: "8-port gigabit switch" },
+      { id: "d-5", qty: "2+3", text: "HDMI 25 ft + HDMI 6 ft" },
+      { id: "d-6", qty: "1+1", text: "HDMI 1x2 splitter + operator monitor ~24 in" },
+      { id: "d-7", qty: "2", text: "USB-C to HDMI adapters" },
+      { id: "d-8", qty: "2", text: "Laptop chargers" },
+      { id: "d-9", qty: "1", text: "Starlink kit, green Pelican", sub: "Shelf, grey can" },
+      { id: "d-10", qty: "1", text: "Cooler" }
+    ]
+  },
+  {
+    name: "Operator Position",
+    items: [
+      { id: "op-1", qty: "1+2", text: "Table + chairs, behind the wall" },
+      { id: "op-2", qty: "2", text: "Radios, plus headphones and a clip light" }
+    ]
+  },
+  {
+    name: "Staging",
+    items: [
+      { id: "st-1", qty: "4", text: "Decks 4 × 8 ft at 5 ft, + 6 deck clamps" },
+      { id: "st-2", qty: "24", text: "Leg plates / ply pads", sub: "One per deck leg" },
+      { id: "st-3", qty: "1", text: "Stair unit to 5 ft" },
+      { id: "st-4", qty: "32 ft", text: "Black deck skirt, downstage face" }
+    ]
+  },
+  {
+    name: "Audio",
+    note: "Ours pack at Echoa Ridge. Stands: confirm.",
+    items: [
+      { id: "au-1", qty: "2", text: "QSC KW153", sub: "Ours, waterpark" },
+      { id: "au-2", qty: "1", text: "Battery EV center speaker + charger", sub: "Ours" },
+      { id: "au-3", qty: "4", text: "NL4 25 ft", sub: "2 + 2 spare" },
+      { id: "au-4", qty: "3+3", text: "12 AWG Edison 25 ft + quad boxes" },
+      { id: "au-5", qty: "1+1", text: "Stereo DI + laptop audio cable" },
+      { id: "au-6", qty: "7", text: "XLR 25 ft", sub: "5 + 2 spare" },
+      { id: "au-7", qty: "Fri HB", text: "Dynacord Cobra pickup (Lee + Taylor)", sub: "2 Cobra tops, 2 dual 18 subs, amp rack, 2 short NL4 links" }
+    ]
+  },
+  {
+    name: "Video Power (Ours)",
+    note: "Spider boxes and 50 A feeds are the venue's (SB-A, SB-B, SB-C).",
+    items: [
+      { id: "vp-1", qty: "16", text: "powerCON stingers 25 ft", sub: "1 per circuit. No spare — bring more if found" },
+      { id: "vp-2", qty: "16", text: "Edison to powerCON adapters", sub: "Only if stingers are powerCON both ends. Check first" },
+      { id: "vp-3", qty: "1+1", text: "12 AWG Edison 25 ft", sub: "Video rack + spare" },
+      { id: "vp-4", qty: "1", text: "UPS ~1,500 VA + rack PDU" },
+      { id: "vp-5", qty: "1", text: "Edison 25 ft + power strip", sub: "Rack to operator table" },
+      { id: "vp-6", qty: "6", text: "Cable ramps / mats", sub: "4 behind deck, 2 for center speaker XLR" },
+      { id: "vp-7", qty: "10", text: "Rain covers for Edison joints on the grass" },
+      { id: "vp-8", qty: "6", text: "Gaff 2 in, black", sub: "Labels for 17 stingers + 4 data runs" }
+    ]
+  },
+  {
+    name: "Ballast",
+    note: "Flatbed trip 1: one 4,000 + one 1,000 (T1, T2). Trip 2: other 4,000 + 1,000 (T3, T4).",
+    items: [
+      { id: "ba-1", qty: "2", text: "4,000 lb blocks (at T2 and T3)", sub: "From Echoa Ridge" },
+      { id: "ba-2", qty: "2", text: "1,000 lb slabs (at T1 and T4)", sub: "From Echoa Ridge" },
+      { id: "ba-3", qty: "8", text: "Sandbags 25 kg", sub: "4 per slab" },
+      { id: "ba-4", qty: "4", text: "Tube sand 60 lb", sub: "2 per slab" },
+      { id: "ba-5", qty: "6", text: "4×4 × 12 ft", sub: "5 + 1 spare, for the cribs" },
+      { id: "ba-6", qty: "4", text: "2×4 × 8 ft, crib cleats" },
+      { id: "ba-7", qty: "1", text: "3 in deck screws, box, + saw and drivers" },
+      { id: "ba-8", qty: "16", text: "Strap corner protection", sub: "1 per block corner" },
+      { id: "ba-9", qty: "1 lot", text: "Ground mats", sub: "About 120 ft of lane" },
+      { id: "ba-10", qty: "1+1", text: "Forklift at Echoa + at Honolulu Hale", sub: "Confirmed" },
+      { id: "ba-11", qty: "1", text: "Cones + caution tape", sub: "Kickers and lane" }
+    ]
+  },
+  {
+    name: "Rigging",
+    note: "10 ft stock: 28 on hand, 12 to get (6 short + 6 spare).",
+    items: [
+      { id: "rg-1", qty: "4+4", text: "FD44 3 m + 2 m tower sections" },
+      { id: "rg-2", qty: "16+4", text: "FD44 conicals, 32+8 pins, 42 R-clips" },
+      { id: "rg-3", qty: "4", text: "Tower base plates 20 in + fixings" },
+      { id: "rg-4", qty: "118", text: "48 mm swivel couplers", sub: "Exact count. Bring spares" },
+      { id: "rg-5", qty: "34", text: "Panel standoffs" },
+      { id: "rg-6", qty: "140", text: "Standoff bolts, 8 mm Allen", sub: "128 + 12 spare" },
+      { id: "rg-7", qty: "4", text: "8 mm Allen keys or T-handles, + 8 mm bits for drivers" },
+      { id: "rg-8", qty: "8", text: "Ply pads 2×2 ft, 3/4 in (deck legs)" },
+      { id: "rg-9", qty: "4", text: "Pipe 16 ft, uncut (kickers)" },
+      { id: "rg-10", qty: "20", text: "Pipe 10 ft, full" },
+      { id: "rg-11", qty: "4/6", text: "Pipe 7 ft 9 in / 6 ft 5 in (stringers)" },
+      { id: "rg-12", qty: "8/8", text: "Pipe 5 ft / 2 ft (end stringers + kicker ties / headers)" },
+      { id: "rg-13", qty: "20+4", text: "Ratchet straps 3,333 lb", sub: "8 for blocks + 4 short for trucks" },
+      { id: "rg-14", qty: "1", text: "Anemometer, for the top of a tower" },
+      { id: "rg-15", qty: "2+1", text: "Ladders 8 ft + 12 ft" },
+      { id: "rg-16", qty: "4+6", text: "Dead-blow hammers + scaffold spanners (22 mm)" },
+      { id: "rg-17", qty: "2", text: "Battery ratchets, + batteries and charger" },
+      { id: "rg-18", qty: "1", text: "Portable band saw, + spare metal blades and long extension cord" }
+    ]
+  }
+];
+
+let state = loadCache();
+let activeCategory = "All";
+const noteTimers = {};
+
+function loadCache() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      return {
+        schedule: p.schedule || {},
+        checks: p.checks || {},
+        notes: p.notes || {},
+        stamps: p.stamps || {}
+      };
+    }
+  } catch (e) {}
+  return { schedule: {}, checks: {}, notes: {}, stamps: {} };
+}
+
+function saveCache() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function setSyncBadge(status, label) {
+  const el = document.getElementById("sync-badge");
+  el.className = "badge" + (status === "live" ? " live" : status === "offline" ? " offline" : "");
+  el.innerHTML = `<span class="dot"></span> ${label}`;
+}
+
+function patchFirebase(updates) {
+  saveCache();
+  updateStats();
+  update(stateRef, updates).catch(err => {
+    console.error("Firebase update failed:", err);
+    setSyncBadge("offline", "Sync error");
+    showToast("Offline — saved locally");
+  });
+}
+
+function overwriteFirebase(newState) {
+  state = newState;
+  saveCache();
+  renderAll();
+  set(stateRef, newState).catch(err => {
+    console.error("Firebase set failed:", err);
+    setSyncBadge("offline", "Sync error");
+    showToast("Offline — saved locally");
+  });
+}
+
+function nowStamp() {
+  return new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window.__t);
+  window.__t = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+function escapeAttr(str) {
+  return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+}
+
+function renderSchedule() {
+  const wrap = document.getElementById("schedule-list");
+  const activeEl = document.activeElement;
+  const focusedNoteId = activeEl && activeEl.dataset ? activeEl.dataset.noteId : null;
+  const selStart = focusedNoteId ? activeEl.selectionStart : null;
+
+  wrap.innerHTML = SCHEDULE.map(item => {
+    const st = state.schedule[item.id] || "pending";
+    const note = escapeAttr(state.notes[item.id] || "");
+    const stamp = state.stamps[item.id] ? `Updated ${state.stamps[item.id]}` : "";
+    const cls = st === "done" ? "done" : st === "in-progress" ? "in-progress" : "";
+    return `
+      <div class="timeline-item ${cls}" data-id="${item.id}">
+        <div class="time-col">
+          ${item.time}
+          <span class="stamp">${stamp}</span>
+        </div>
+        <div>
+          <div style="font-weight:700;font-size:0.96rem;">${item.title}</div>
+          <div style="font-size:0.86rem;color:#cbd5e1;margin-top:2px;">${item.detail}</div>
+          <input class="note-input" type="text" placeholder="Add crew note / owner..." value="${note}" data-note-id="${item.id}" />
+        </div>
+        <select class="status-select" data-sched-id="${item.id}">
+          <option value="pending" ${st==="pending"?"selected":""}>Not started</option>
+          <option value="in-progress" ${st==="in-progress"?"selected":""}>In progress</option>
+          <option value="done" ${st==="done"?"selected":""}>✓ Done</option>
+        </select>
+      </div>
+    `;
+  }).join("");
+
+  wrap.querySelectorAll(".status-select").forEach(sel => {
+    sel.addEventListener("change", () => {
+      const id = sel.dataset.schedId;
+      const stamp = nowStamp();
+      state.schedule[id] = sel.value;
+      state.stamps[id] = stamp;
+      patchFirebase({
+        [`schedule/${id}`]: sel.value,
+        [`stamps/${id}`]: stamp
+      });
+      renderSchedule();
+    });
+  });
+
+  wrap.querySelectorAll(".note-input").forEach(inp => {
+    inp.addEventListener("input", () => {
+      const id = inp.dataset.noteId;
+      state.notes[id] = inp.value;
+      saveCache();
+      clearTimeout(noteTimers[id]);
+      noteTimers[id] = setTimeout(() => {
+        patchFirebase({ [`notes/${id}`]: inp.value });
+      }, 450);
+    });
+  });
+
+  if (focusedNoteId) {
+    const refocus = wrap.querySelector(`.note-input[data-note-id="${focusedNoteId}"]`);
+    if (refocus) {
+      refocus.focus();
+      if (selStart !== null) refocus.setSelectionRange(selStart, selStart);
+    }
+  }
+}
+
+function renderCheckGroup(containerId, items) {
+  const wrap = document.getElementById(containerId);
+  wrap.innerHTML = items.map(it => {
+    const checked = !!state.checks[it.id];
+    const stamp = checked && state.stamps[it.id] ? ` <span style="font-size:0.72rem;color:var(--green);">(${state.stamps[it.id]})</span>` : "";
+    return `
+      <label class="check-row ${checked ? "checked" : ""}">
+        <input type="checkbox" data-check-id="${it.id}" ${checked ? "checked" : ""} />
+        <span class="item-text">${it.text}${stamp}</span>
+      </label>
+    `;
+  }).join("");
+  wrap.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener("change", () => {
+      const id = cb.dataset.checkId;
+      state.checks[id] = cb.checked;
+      const updates = { [`checks/${id}`]: cb.checked };
+      if (cb.checked) {
+        const stamp = nowStamp();
+        state.stamps[id] = stamp;
+        updates[`stamps/${id}`] = stamp;
+      } else {
+        delete state.stamps[id];
+        updates[`stamps/${id}`] = null;
+      }
+      patchFirebase(updates);
+      renderCheckGroup(containerId, items);
+    });
+  });
+}
+
+function renderCategoryFilters() {
+  const wrap = document.getElementById("cat-filters");
+  const cats = ["All", ...PULL_CATEGORIES.map(c => c.name)];
+  wrap.innerHTML = cats.map(c =>
+    `<button class="chip ${activeCategory === c ? "active" : ""}" data-cat="${c}">${c}</button>`
+  ).join("");
+  wrap.querySelectorAll(".chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeCategory = btn.dataset.cat;
+      renderCategoryFilters();
+      renderPullList();
+    });
+  });
+}
+
+function renderPullList() {
+  const q = (document.getElementById("pull-search").value || "").trim().toLowerCase();
+  const hideChecked = document.getElementById("hide-checked").checked;
+  const wrap = document.getElementById("pull-list-container");
+
+  const blocks = PULL_CATEGORIES
+    .filter(c => activeCategory === "All" || c.name === activeCategory)
+    .map(cat => {
+      const total = cat.items.length;
+      const done = cat.items.filter(it => state.checks[it.id]).length;
+      const visible = cat.items.filter(it => {
+        if (hideChecked && state.checks[it.id]) return false;
+        if (!q) return true;
+        return (it.text + " " + (it.sub || "") + " " + it.qty + " " + cat.name).toLowerCase().includes(q);
+      });
+      if (!visible.length) return "";
+      return `
+        <div class="card">
+          <div class="cat-header">
+            <span>${cat.name}</span>
+            <span class="cat-count">${done}/${total} packed</span>
+          </div>
+          ${cat.note ? `<div style="font-size:0.79rem;color:var(--muted);margin-bottom:8px;">${cat.note}</div>` : ""}
+          ${visible.map(it => {
+            const checked = !!state.checks[it.id];
+            return `
+              <label class="check-row ${checked ? "checked" : ""}">
+                <input type="checkbox" data-pull-id="${it.id}" ${checked ? "checked" : ""} />
+                <span class="qty-badge">${it.qty}</span>
+                <span class="item-text">
+                  ${it.text}
+                  ${it.sub ? `<span class="item-sub">${it.sub}</span>` : ""}
+                </span>
+              </label>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }).join("");
+
+  wrap.innerHTML = blocks || `<div class="card" style="color:var(--muted);text-align:center;">No matching items.</div>`;
+  wrap.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener("change", () => {
+      const id = cb.dataset.pullId;
+      state.checks[id] = cb.checked;
+      const updates = { [`checks/${id}`]: cb.checked };
+      if (cb.checked) {
+        const stamp = nowStamp();
+        state.stamps[id] = stamp;
+        updates[`stamps/${id}`] = stamp;
+      } else {
+        delete state.stamps[id];
+        updates[`stamps/${id}`] = null;
+      }
+      patchFirebase(updates);
+      renderPullList();
+    });
+  });
+}
+
+function updateStats() {
+  const sDone = SCHEDULE.filter(s => state.schedule[s.id] === "done").length;
+  document.getElementById("stat-sched").textContent = `${sDone}/${SCHEDULE.length}`;
+  document.getElementById("bar-sched").style.width = `${Math.round((sDone/SCHEDULE.length)*100)}%`;
+
+  const boDone = BUILD_ORDER.filter(x => state.checks[x.id]).length;
+  const blDone = BALLAST_CHECKS.filter(x => state.checks[x.id]).length;
+  const bTotal = BUILD_ORDER.length + BALLAST_CHECKS.length;
+  const bDone = boDone + blDone;
+  document.getElementById("stat-build").textContent = `${bDone}/${bTotal}`;
+  document.getElementById("bar-build").style.width = `${Math.round((bDone/bTotal)*100)}%`;
+  document.getElementById("build-order-count").textContent = `${boDone}/${BUILD_ORDER.length}`;
+  document.getElementById("ballast-check-count").textContent = `${blDone}/${BALLAST_CHECKS.length}`;
+
+  const allPull = PULL_CATEGORIES.flatMap(c => c.items);
+  const pDone = allPull.filter(x => state.checks[x.id]).length;
+  document.getElementById("stat-pull").textContent = `${pDone}/${allPull.length}`;
+  document.getElementById("bar-pull").style.width = `${Math.round((pDone/allPull.length)*100)}%`;
+}
+
+function renderAll() {
+  renderSchedule();
+  renderCheckGroup("build-order-list", BUILD_ORDER);
+  renderCheckGroup("ballast-check-list", BALLAST_CHECKS);
+  renderPullList();
+  updateStats();
+}
+
+// Connection indicator
+onValue(connectedRef, (snap) => {
+  if (snap.val() === true) setSyncBadge("live", "Live Sync");
+  else setSyncBadge("offline", "Offline");
+});
+
+// Live listener from Firebase Realtime Database
+onValue(stateRef, (snapshot) => {
+  const live = snapshot.val();
+  if (live) {
+    state = {
+      schedule: live.schedule || {},
+      checks: live.checks || {},
+      notes: live.notes || {},
+      stamps: live.stamps || {}
+    };
+  } else {
+    state = { schedule: {}, checks: {}, notes: {}, stamps: {} };
+  }
+  saveCache();
+  renderAll();
+}, (err) => {
+  console.error("Firebase read failed:", err);
+  setSyncBadge("offline", "Sync error");
+});
+
+// Tabs
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+document.getElementById("pull-search").addEventListener("input", renderPullList);
+document.getElementById("hide-checked").addEventListener("change", renderPullList);
+
+document.getElementById("btn-copy-summary").addEventListener("click", async () => {
+  const sDone = SCHEDULE.filter(s => state.schedule[s.id] === "done").length;
+  const sProg = SCHEDULE.filter(s => state.schedule[s.id] === "in-progress").map(s => `${s.time} (${s.title})`);
+  const bTotal = BUILD_ORDER.length + BALLAST_CHECKS.length;
+  const bDone = [...BUILD_ORDER, ...BALLAST_CHECKS].filter(x => state.checks[x.id]).length;
+  const allPull = PULL_CATEGORIES.flatMap(c => c.items);
+  const pDone = allPull.filter(x => state.checks[x.id]).length;
+  const summary = [
+    `Show Aloha Crew Update (${nowStamp()})`,
+    `• Schedule: ${sDone}/${SCHEDULE.length} done` + (sProg.length ? ` | In progress: ${sProg.join(", ")}` : ""),
+    `• Build & Ballast Milestones: ${bDone}/${bTotal} done`,
+    `• Pull / Pack List: ${pDone}/${allPull.length} packed`
+  ].join("\n");
+  try {
+    await navigator.clipboard.writeText(summary);
+    showToast("Progress summary copied to clipboard!");
+  } catch (e) {
+    prompt("Copy this progress summary:", summary);
+  }
+});
+
+document.getElementById("btn-export").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "show-aloha-progress.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast("State exported to JSON");
+});
+
+document.getElementById("import-file").addEventListener("change", (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const parsed = JSON.parse(r.result);
+      overwriteFirebase({
+        schedule: parsed.schedule || {},
+        checks: parsed.checks || {},
+        notes: parsed.notes || {},
+        stamps: parsed.stamps || {}
+      });
+      showToast("Imported state to Firebase!");
+    } catch (err) {
+      alert("Invalid JSON file.");
+    }
+  };
+  r.readAsText(f);
+  e.target.value = "";
+});
+
+document.getElementById("btn-reset").addEventListener("click", () => {
+  if (!confirm("Reset ALL checkmarks, statuses, and notes for everyone on the crew?")) return;
+  overwriteFirebase({ schedule: {}, checks: {}, notes: {}, stamps: {} });
+  showToast("All live progress cleared.");
+});
+
+// Initial render from local cache while Firebase connects
+renderCategoryFilters();
+renderAll();
+</script>
+</body>
+</html>
